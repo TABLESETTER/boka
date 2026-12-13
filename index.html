@@ -138,6 +138,21 @@
   .linkbtn { background:none; border:0; padding:0; font:inherit; color:var(--miss); text-decoration:underline; cursor:pointer; }
   #uJson { min-height:320px; }
   ol.wrongq li { margin-bottom:6px; }
+  /* 학습 · 도전 고르기 · 점수 */
+  .pkgrid .big.main { min-height:132px; gap:4px; }
+  .pkname { font-size:32px; }
+  .pksub { font-size:18px; font-weight:600; color:rgba(255,255,255,.88); text-align:center; }
+  .big.main.lock { background:#eceef3; border-color:var(--line); color:var(--mute); }
+  .big.main.lock .pksub { color:var(--mute); }
+  .scbox { text-align:center; }
+  .scbig { font-size:30px; font-weight:800; margin:4px 0; }
+  .scbig b { font-size:48px; color:var(--ok); }
+  ol.scwrong li { margin-bottom:8px; }
+  ol.scwrong .tag { margin-right:6px; }
+  ol.scwrong .small { display:block; }
+  ol.scwrong .scq { white-space:nowrap; font-weight:700; color:var(--blue); }
+  ol.scwrong .scq.oth { font-weight:400; color:var(--mute); }
+  .scshow { margin-left:6px; font:inherit; font-size:16px; font-weight:700; padding:2px 10px; border-radius:10px; border:2px solid var(--line); background:#fff; color:var(--blue); cursor:pointer; vertical-align:middle; }
   body[data-view=vStudy] { overflow:hidden; }
   body[data-view=vStudy] main { max-width:none; padding:0; }
   body[data-view=vStudy] #offline { display:none !important; }
@@ -146,18 +161,19 @@
   .sttop .ttl { flex:1; font-size:17px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#d9e6f5; }
   .sttop button, .stnav button { white-space:nowrap; min-height:44px; border:0; border-radius:14px; background:rgba(255,255,255,.14); color:#fff; font-size:17px; padding:0 14px; cursor:pointer; font-family:inherit; }
   #stageWrap { flex:1; position:relative; overflow:hidden; touch-action:pan-y; }
-  .sthint { min-height:22px; text-align:center; font-size:15px; color:#ffd28a; padding:0 8px; }
+  .sthint { height:22px; line-height:22px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:center; font-size:15px; color:#ffd28a; padding:0 8px; }   /* 높이 고정 — 안내 글이 생기고 없어질 때 카드 칸이 줄지 않게 */
   .stnav { display:flex; justify-content:center; align-items:center; gap:10px; padding:6px 10px 8px; }
   .stnav .cnt { min-width:64px; text-align:center; font-size:16px; color:#a9c1df; }
   .stnav button { min-height:52px; font-size:19px; white-space:nowrap; }
   .stnav #stNext { background:#ffd28a; color:#1f2933; font-weight:800; min-width:120px; }
   .stnav #stNext.locked { background:rgba(255,255,255,.2); color:#cfd8e3; }
   .stnav button:disabled { opacity:.35; }
+  @media (max-width: 400px) { .stnav { gap:6px; } .stnav button { padding:0 10px; } .stnav .cnt { min-width:48px; } }
   #stBarBox { height:6px; background:rgba(255,255,255,.12); } #stBar { display:block; height:100%; width:0; background:#ffd28a; transition:width .4s; }
   @media (max-height: 520px) { /* 휴대폰 눕힘 : 위 띠를 숨기고 단추를 줄여 카드를 키움 */
     body[data-view=vStudy] header { display:none; }
     .sttop { min-height:40px; padding:2px 8px; } .sttop button { min-height:36px; font-size:15px; }
-    .sthint { min-height:0; font-size:13px; } .stnav { padding:2px 8px 4px; } .stnav button { min-height:40px; font-size:16px; }
+    .sthint { height:18px; line-height:18px; font-size:13px; } .stnav { padding:2px 8px 4px; } .stnav button { min-height:40px; font-size:16px; }
   }
   /* 카드 (샘플 「움직이는 카드뉴스」 1080 격자 그대로, 글 크기는 em — 넘치면 fitCard 가 줄임) */
   #stage { position:absolute; left:50%; top:50%; width:1080px; height:1080px; transform-origin:center center; font-family:"Malgun Gothic","Noto Sans KR",sans-serif; color:#1f2933; }
@@ -229,7 +245,8 @@
   #stage .cz.filled { cursor:default; }
   #stage .cz.right { color:#17823a; background:#e2f5e7; border:.08em solid #17823a; }
   #stage .cz.was-wrong { color:#c4262e; background:#fde3e4; border:.08em solid #c4262e; }
-  #stage .cz.shown { color:#7a4b00; background:#fff1dc; border:.08em solid #e6a75a; }
+  #stage .cz.lrn { cursor:default; color:#1f4fa8; background:#dfeaff; border:.08em dashed #2f6fde; }   /* 요약 학습 : 정답을 파란 점선 칸에(도전 네모와 같은 꼴 · **굵게** 노랑 형광과 다른 색) */
+  #stage .cz.pre { opacity:.7; }   /* 틀린 것만 다시 : 지난번에 맞힌 칸 */
   #stage .cz .miss { position:absolute; top:-1.15em; right:-.4em; font-size:.6em; font-style:normal; background:#c4262e; color:#fff; border-radius:.6em; padding:.05em .5em; line-height:1.4; }
   #stage .cz.nudge { animation:shake .5s; }
   #stage .shake { animation:shake .5s; }
@@ -312,11 +329,31 @@
     <div class="row"><button class="btn" id="unitsBack" type="button">◀ 과목 고르기</button></div>
   </section>
 
+  <section id="vPick" hidden>
+    <h2 id="pkTitle"></h2>
+    <div class="grid pkgrid">
+      <button class="big main study" id="pkLearn" type="button"><span class="pkname">📖 요약 학습</span><span class="pksub" id="pkLearnSub"></span></button>
+      <button class="big main" id="pkChal" type="button"><span class="pkname" id="pkChalName">🏆 문제 도전</span><span class="pksub" id="pkChalSub"></span></button>
+    </div>
+    <div class="row"><button class="btn" id="pkBack" type="button">◀ 단원 목록</button></div>
+  </section>
+
+  <section id="vScore" hidden>
+    <h2 id="scTitle"></h2>
+    <div class="card scbox"><p class="scbig" id="scBig"></p><p class="small" id="scSub"></p></div>
+    <h4 id="scWrongHead">틀린 것</h4>
+    <ol class="weak scwrong" id="scWrong"></ol>
+    <div class="row">
+      <button class="btn pri" id="scRetry" type="button">🔁 틀린 것만 다시 도전</button>
+      <button class="btn" id="scBack" type="button">◀ 단원 목록으로</button>
+    </div>
+  </section>
+
   <section id="vStudy" hidden>
     <div class="sttop">
-      <button id="stBack" type="button">◀ 단원 목록</button>
+      <button id="stBack" type="button">◀ 나가기</button>
       <span class="ttl" id="stTitle"></span>
-      <button id="stReveal" type="button" hidden>가림 끄기</button>
+      <button id="stSwitch" type="button" hidden>🏆 도전 보기</button>
     </div>
     <div id="stageWrap"><div id="stage"></div></div>
     <p class="sthint" id="stHint" aria-live="polite"></p>
@@ -409,6 +446,7 @@
       <button type="button" data-tab="units">교재</button>
       <button type="button" data-tab="students">학생</button>
       <span class="sp"></span>
+      <button type="button" id="btnForgetPin" title="이 기기가 기억한 강사 비밀번호를 지워요. 다음에 들어올 때 다시 물어요.">🔒 비번 잊기</button>
       <button type="button" id="btnLogout">나가기</button>
     </div>
     <div class="tpane" id="t_progress">
@@ -1150,7 +1188,7 @@
 })(typeof window !== 'undefined' ? window : this);
 </script>
 <script id="app">
-/* 보카 발음 연습 — 화면 (index.html 에 끼워 넣는 본체)  2026-12-12 (공부하기 덧붙임)
+/* 보카 발음 연습 — 화면 (index.html 에 끼워 넣는 본체)  2026-12-12 (공부하기 덧붙임) · 2026-12-13 (공부하기 = 📖 요약 학습 + 🏆 문제 도전)
    사용자 값(학생 이름·문항·알아들은 말)은 모두 textContent 로만 넣는다(innerHTML 안 씀). */
 (function () {
   'use strict';
@@ -1581,7 +1619,7 @@
   function goTeacher() {
     if (!cfg.api) { goSettings(); toast('서버 주소를 먼저 넣어 주세요.', 'err'); return; }
     setWho('강사'); setHash('강사');
-    var pin = sessionStorage.getItem('boka.pin');
+    var pin = null; try { pin = localStorage.getItem('boka.pin'); } catch (x) {}
     if (pin) { ST.pin = pin; openTeacher(); return; }
     show('vLogin');
     $('loginMsg').textContent = '불러오는 중…';
@@ -1603,7 +1641,7 @@
     if (first && p1 !== p2) { $('loginMsg').textContent = '두 번 넣은 숫자가 달라요.'; return; }
     $('btnLogin').disabled = true;
     call(first ? 'pinSet' : 'pinCheck', { pin: p1 }).then(function () {
-      ST.pin = p1; sessionStorage.setItem('boka.pin', p1);
+      ST.pin = p1; try { localStorage.setItem('boka.pin', p1); } catch (x) {}
       data.pinSet = true; LS.set('data', data);
       if (first) toast('비밀번호를 정했어요. 잊으면 구글 시트 「설정」 탭에서 볼 수 있어요.');
       openTeacher();
@@ -1611,7 +1649,7 @@
   }
   function teacherCall(action, body) {
     return call(action, Object.assign({ pin: ST.pin }, body || {})).catch(function (e) {
-      if (e.server && /비밀번호/.test(e.message)) { sessionStorage.removeItem('boka.pin'); ST.pin = ''; }
+      if (e.server && /맞지 않|아직 비밀번호가 없/.test(e.message)) { try { localStorage.removeItem('boka.pin'); } catch (x) {} ST.pin = ''; }
       throw e;
     });
   }
@@ -1862,8 +1900,10 @@
      모든 글은 textContent / DOM 으로만 — **굵게** 와 [[네모]] 는 study.js 의 segments 가 나눈 것을 요소로 만든다.
      ========================================================================== */
   var BokaStudy = window.BokaStudy;
-  var SV = { units: LS.get('units', []), subject: '', unit: null, unitId: '', mode: 'student', reveal: false,
-    cards: [], cur: 0, timer: null, stageW: 1080, stageH: 1080, scale: 1, back: null, czOpen: null };
+  // phase : learn(📖 요약 학습 — 퀴즈 카드 빼고, 네모는 정답이 파란 점선 칸에) · challenge(🏆 문제 도전 — 네모 든 카드 + 퀴즈 카드만)
+  // only : 「틀린 것만 다시」 때 { 카드 원래 번호 : { blanks: { 네모 차례: true }, quiz: true } }
+  var SV = { units: LS.get('units', []), subject: '', unit: null, unitId: '', mode: 'student', phase: 'learn', only: null,
+    cards: [], cur: 0, timer: null, stageW: 1080, stageH: 1080, scale: 1, back: null, czOpen: null, pickPushed: false };
 
   function studyStats() { return LS.get('study.' + ST.student, {}); }
   function saveStudyStats(m) { LS.set('study.' + ST.student, m); }
@@ -1901,25 +1941,30 @@
     var mine = studyStats();
     subs.forEach(function (s) {
       var us = SV.units.filter(function (u) { return u.subject === s; });
-      var done = us.filter(function (u) { return mine[u.id] && mine[u.id].done; }).length;
+      var done = us.filter(function (u) { return learnedOk(mine[u.id]); }).length;
       box.appendChild(h('button', { class: 'big subj', type: 'button', onclick: function () { goUnits(s); } }, [
         h('span', { class: 'setname', text: s }),
-        h('span', { class: 'small', text: '단원 ' + us.length + '개 · 다 본 단원 ' + done + '개' })
+        h('span', { class: 'small', text: '단원 ' + us.length + '개 · 학습 끝 ' + done + '개' })
       ]));
     });
   }
+  // 「학습 끝」 : 이 기기 · 이 학생 · 단원ID 별(study.<학생> 의 learned). 옛 판에서 끝까지 본 단원(done)도 끝으로 친다
+  function learnedOk(m) { return !!(m && (m.learned || m.done)); }
   function goUnits(subject) {
     SV.subject = subject;
     show('vUnits');
     $('unitsTitle').textContent = subject + ' — 어느 단원?';
     var box = clear($('unitList')), mine = studyStats();
     SV.units.filter(function (u) { return u.subject === subject; }).forEach(function (u) {
-      var m = mine[u.id], pct = m ? Math.round(100 * Math.min(m.seen, u.cards) / u.cards) : 0;
+      var m = mine[u.id], lc = Math.max(0, (u.cards || 0) - (u.quiz || 0)), probs = (u.quiz || 0) + (u.blanks || 0);
+      var learned = learnedOk(m) || (m && !lc), pct = learned ? 100 : (m && lc ? Math.round(100 * Math.min(m.seen || 0, lc) / lc) : 0);
+      var state = !m ? '처음' : (learned ? '📖 학습 끝' : '📖 ' + Math.min(m.seen || 0, lc) + ' / ' + lc + '장') +
+        (m && m.ch ? ' · 🏆 ' + m.ch.right + ' / ' + m.ch.n + ' 맞힘' : (learned && probs ? ' · 🏆 도전 전' : ''));
       box.appendChild(h('button', { class: 'big setbtn', type: 'button', onclick: function () { openUnit(u.id); } }, [
         h('span', { class: 'setname', text: u.title }),
-        h('span', { class: 'tag wrd', text: '카드 ' + u.cards + '장' + (u.quiz ? ' · 퀴즈 ' + u.quiz : '') + (u.blanks ? ' · 네모 ' + u.blanks : '') }),
+        h('span', { class: 'tag wrd', text: '요약 ' + lc + '장' + (probs ? ' · 문제 ' + probs + '개' : '') }),
         h('span', { class: 'bar' }, [h('i', { style: 'width:' + pct + '%' })]),
-        h('span', { class: 'small', text: !m ? '처음' : (m.done ? '다 봤어요' : (m.seen + ' / ' + u.cards + '장')) + (m && m.n ? ' · 맞힘 ' + m.right + ' / ' + m.n : '') })
+        h('span', { class: 'small', text: state })
       ]));
     });
   }
@@ -1946,6 +1991,7 @@
       else if (g.t === 'text') el.appendChild(document.createTextNode(g.s));
       else if (g.t === 'cloze') {
         if (!ctx) { el.appendChild(h('b', { class: 'hl', text: g.cloze.answer })); return; }
+        if (ctx.learn) { ctx.lrn = (ctx.lrn || 0) + 1; el.appendChild(h('span', { class: 'cz lrn', text: g.cloze.answer })); return; }   // 요약 학습 : 정답을 파란 점선 칸에 채운 채(누를 것 없음)
         var k = ctx.blanks.length;
         var b = h('button', { class: 'cz', type: 'button', 'data-k': String(k), 'aria-label': '빈칸 ' + (k + 1) + ' — 눌러서 고르기' }, [h('span', { class: 'qm', text: '?' })]);
         ctx.blanks.push({ k: k, el: b, cz: g.cloze, src: str, nth: ctx.nthIn(str), done: false, wrong: false });
@@ -1954,19 +2000,39 @@
     });
     return el;
   }
-  function contextOf(src, nth, mark) {
+  // other(답, 몇째) 를 주면 같은 줄의 다른 네모도 그것으로 바꿈(안 주면 정답 그대로) — 고르기 창 · 점수 화면에서 아직 안 푼/틀린 네모의 답이 새지 않게
+  function contextOf(src, nth, mark, other) {
     var j = -1;
     return BokaStudy.segments(src).map(function (g) {
       if (g.t === 'br') return ' ';
-      if (g.t === 'cloze') { j++; return j === nth ? mark(g.cloze.answer) : g.cloze.answer; }
+      if (g.t === 'cloze') { j++; return j === nth ? mark(g.cloze.answer) : (other ? other(g.cloze.answer, j) : g.cloze.answer); }
       return g.s;
     }).join('').replace(/\s+/g, ' ').trim();
   }
   function two(n) { return n < 10 ? '0' + n : String(n); }
-  function renderCard(c, i, n, unit) {
+  // 네모가 몇 개 든 카드인가(renderCard 가 네모를 받는 칸과 같은 자리만 셈 — 요약 목록 · 흐름 단계 · 갈래 줄)
+  function cardBlanks(c) {
+    var n = 0, k = c && c['종류'];
+    function add(s) { BokaStudy.segments(s).forEach(function (g) { if (g.t === 'cloze') n++; }); }
+    if (k === '요약') (c['목록'] || []).forEach(add);
+    else if (k === '흐름') (c['단계'] || []).forEach(function (s) { if (s) { add(s['제목']); if (s['설명']) add(s['설명']); } });
+    else if (k === '갈래') (c['상자'] || []).forEach(function (b) { ((b && b['줄']) || []).forEach(add); });
+    return n;
+  }
+  // 이번에 보일 카드(원래 번호) : 학습 = 퀴즈 빼고 전부 · 도전 = 네모 든 카드 + 퀴즈 (only 면 그 안에서 틀린 것 든 카드만)
+  function planCards(unit, phase, only) {
+    var out = [];
+    (unit['카드'] || []).forEach(function (c, i) {
+      var quiz = c && c['종류'] === '퀴즈';
+      if (phase === 'learn') { if (!quiz) out.push(i); }
+      else if ((quiz || cardBlanks(c)) && (!only || only[i])) out.push(i);
+    });
+    return out;
+  }
+  function renderCard(c, i, n, unit, orig) {
     var kind = c['종류'], cover = kind === '표지' || kind === '핵심';
-    var sec = h('section', { class: 'c' + (cover ? ' cover' : '') + ' k_' + kind, 'data-i': String(i) });
-    var info = { el: sec, kind: kind, blanks: [], quiz: kind === '퀴즈' ? c : null, answered: false, counts: {} };
+    var sec = h('section', { class: 'c' + (cover ? ' cover' : '') + ' k_' + kind, 'data-i': String(i), 'data-orig': String(orig) });
+    var info = { el: sec, kind: kind, orig: orig, blanks: [], quiz: kind === '퀴즈' ? c : null, answered: false, counts: {}, learn: SV.phase === 'learn' };
     info.nthIn = function (str) { var m = info.counts[str] || 0; info.counts[str] = m + 1; return m; };
     sec.appendChild(h('div', { class: 'no', text: two(i + 1) + ' / ' + two(n) }));
     var cb = h('div', { class: 'cb' });
@@ -2076,7 +2142,7 @@
   function answerQuiz(info, val) {
     if (info.answered) return;
     var q = info.quiz, r = BokaStudy.checkAnswer(q, val);
-    info.answered = true; info.correct = r.correct;
+    info.answered = true; info.correct = r.correct; info.answerText = r.answerText;
     var el = info.el;
     el.classList.add('done');
     Array.prototype.forEach.call(el.querySelectorAll('.opt,.fillin,.go'), function (b) { b.disabled = true; });
@@ -2121,10 +2187,13 @@
     if (nb) nb.el.classList.add('next');
   }
   function openChooser(info, bk) {
-    if (bk.done || SV.reveal) return;
+    if (bk.done || SV.phase !== 'challenge') return;
     var sheet = $('czSheet'), box = clear($('czBody'));
     SV.czOpen = { info: info, bk: bk, answered: false };
-    $('czCtx').textContent = contextOf(bk.src, bk.nth, function () { return '［  ？  ］'; });
+    $('czCtx').textContent = contextOf(bk.src, bk.nth, function () { return '［  ？  ］'; }, function (a, j) {   // 같은 줄 다른 네모 : 이미 푼 것만 답, 아직이면 가림
+      var o = info.blanks.filter(function (x) { return x.src === bk.src && x.nth === j; })[0];
+      return o && o.done ? a : '［ … ］';
+    });
     var opts = BokaStudy.shuffled([bk.cz.answer].concat(bk.cz.wrong));
     var why = $('czWhy'); why.hidden = true; clear(why);
     $('czNext').hidden = true;
@@ -2140,6 +2209,7 @@
     st.answered = true;
     var bk = st.bk, info = st.info, ok = o === bk.cz.answer;
     st.ok = ok;
+    if (bk.firstOk === undefined) { bk.firstOk = ok; bk.picked = o; }   // 점수는 첫 시도로
     Array.prototype.forEach.call(document.querySelectorAll('#czBody .czopt'), function (b) {
       b.disabled = true;
       if (b.textContent === bk.cz.answer) b.classList.add('right');
@@ -2177,65 +2247,97 @@
   }
 
   /* ---------- 기록 ---------- */
+  // 기록 꼴은 옛 판 그대로(세트 = 단원ID · 문항 = 단원 안 카드 원래 번호) — 강사 진행상황(정답률 · 처음 정답률 · 틀린 문항)이 그대로 셈
   function recordStudy(kind, info, target, answer, ok) {
-    var idx = SV.cards.indexOf(info);
-    var m = studyStats(), u = m[SV.unitId] || (m[SV.unitId] = { seen: 0, cards: SV.cards.length, n: 0, right: 0, done: false });
+    var m = studyStats(), u = unitStat(m);
     u.n++; if (ok) u.right++; u.at = new Date().toISOString();
     saveStudyStats(m);
     queueAdd({
       id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
-      ts: new Date().toISOString(), student: ST.student, set: SV.unitId, item: idx + 1, type: kind,
+      ts: new Date().toISOString(), student: ST.student, set: SV.unitId, item: info.orig + 1, type: kind,
       target: target.slice(0, 300), heard: String(answer).slice(0, 200), score: ok ? 100 : 0, attempt: 1
     });
   }
+  function unitStat(m) { return m[SV.unitId] || (m[SV.unitId] = { seen: 0, cards: 0, n: 0, right: 0, learned: false }); }
+  // 요약 학습에서 본 장 수 · 마지막 카드까지 오면 「학습 끝」
   function noteSeen() {
-    if (SV.mode !== 'student' || !ST.student) return;
-    var m = studyStats(), u = m[SV.unitId] || (m[SV.unitId] = { seen: 0, cards: SV.cards.length, n: 0, right: 0, done: false });
+    if (SV.mode !== 'student' || !ST.student || SV.phase !== 'learn') return;
+    var m = studyStats(), u = unitStat(m);
     u.seen = Math.max(u.seen || 0, SV.cur + 1); u.cards = SV.cards.length;
-    if (SV.cur === SV.cards.length - 1) u.done = true;
+    if (SV.cur === SV.cards.length - 1 && !u.learned) { u.learned = true; u.learnedAt = new Date().toISOString(); }
     saveStudyStats(m);
+  }
+
+  /* ---------- 학습 · 도전 고르기 (학생) ---------- */
+  function learnPlan() { return planCards(SV.unit, 'learn'); }
+  function chalPlan() { return planCards(SV.unit, 'challenge'); }
+  function probCount(plan) {
+    var cards = SV.unit['카드'] || [], n = 0;
+    plan.forEach(function (i) { n += cards[i]['종류'] === '퀴즈' ? 1 : cardBlanks(cards[i]); });
+    return n;
+  }
+  function isLearned() { return !learnPlan().length || learnedOk(studyStats()[SV.unitId]); }
+  function showPick(push) {
+    stopAuto(); closeChooser();
+    show('vPick'); setHash('');
+    if (push) {
+      try { if (!(history.state && history.state.bokaPick)) history.pushState({ bokaPick: 1 }, '', location.href); } catch (e) { /* 무시 */ }
+      SV.pickPushed = true;
+    }
+    var unit = SV.unit, m = studyStats()[SV.unitId], lp = learnPlan(), cp = chalPlan(), learned = isLearned();
+    $('pkTitle').textContent = (unit['과목'] ? unit['과목'] + ' · ' : '') + (unit['제목'] || '');
+    $('pkLearn').hidden = !lp.length;
+    $('pkLearnSub').textContent = '카드 ' + lp.length + '장 · ' + (learnedOk(m) ? '✔ 다 봤어요' : (m && m.seen ? Math.min(m.seen, lp.length) + '장까지 봤어요' : '정답이 칸에 채워져 있어요'));
+    $('pkChal').hidden = !cp.length;
+    $('pkChal').classList.toggle('lock', !learned);
+    $('pkChal').setAttribute('aria-disabled', learned ? 'false' : 'true');
+    $('pkChalName').textContent = learned ? '🏆 문제 도전' : '🔒 요약 먼저';
+    $('pkChalSub').textContent = learned ? '문제 ' + probCount(cp) + '개' + (m && m.ch ? ' · 지난번 ' + m.ch.right + ' / ' + m.ch.n : '')
+      : '요약 학습을 끝까지 보면 열려요';
+  }
+  function pickChallenge() {
+    if (!isLearned()) { toast('📖 요약 학습을 끝까지 한 번 보면 문제 도전이 열려요.'); return; }
+    runCards('challenge', null);
   }
 
   /* ---------- 보기 화면 ---------- */
   function complete(info) {
-    if (SV.reveal) return true;
+    if (SV.mode === 'preview' || SV.phase === 'learn') return true;   // 강사 미리보기는 잠그지 않음
     if (info.quiz && !info.answered) return false;
     return info.blanks.every(function (b) { return b.done; });
   }
+  // 학생 : 고르기 화면부터 · 강사 미리보기 : 요약 학습부터(위 단추로 도전과 오감)
   function startStudy(unit, mode, back) {
     SV.unit = unit; SV.unitId = String(unit['단원ID'] || ''); SV.mode = mode; SV.back = back;
-    SV.reveal = mode === 'preview';
-    stopAuto();
+    SV.pickPushed = false;
+    if (mode === 'student') showPick(true);
+    else runCards(planCards(unit, 'learn').length ? 'learn' : 'challenge', null);
+  }
+  function runCards(phase, only) {
+    var unit = SV.unit, all = unit['카드'] || [];
+    var plan = planCards(unit, phase, only);
+    if (!plan.length) { toast(phase === 'learn' ? '이 단원에는 요약 카드가 없어요.' : '이 단원에는 문제가 없어요.'); return; }
+    SV.phase = phase; SV.only = only || null;
+    stopAuto(); closeChooser();
     show('vStudy');
-    setHash(mode === 'preview' ? '강사' : '');
-    // 안드로이드 「뒤로」 : 앱 밖으로 나가지 않고 단원 목록(미리보기면 강사 화면)으로 — 주소는 그대로, 기록만 한 칸
+    setHash(SV.mode === 'preview' ? '강사' : '');
+    // 안드로이드 「뒤로」 : 앱 밖으로 나가지 않고 고르기 화면(미리보기면 강사 화면)으로 — 주소는 그대로, 기록만 한 칸
     try { if (!(history.state && history.state.bokaStudy)) history.pushState({ bokaStudy: 1 }, '', location.href); } catch (e) { /* 무시 */ }
-    $('stTitle').textContent = (unit['과목'] ? unit['과목'] + ' · ' : '') + (unit['제목'] || '');
-    $('stReveal').hidden = mode !== 'preview';
-    $('stBack').textContent = mode === 'preview' ? '◀ 강사 화면' : '◀ 단원 목록';
+    $('stTitle').textContent = (phase === 'learn' ? '📖 ' : (only ? '🔁 ' : '🏆 ')) + (unit['과목'] ? unit['과목'] + ' · ' : '') + (unit['제목'] || '');
+    var other = planCards(unit, phase === 'learn' ? 'challenge' : 'learn').length;
+    $('stSwitch').hidden = SV.mode !== 'preview' || !other;
+    $('stSwitch').textContent = phase === 'learn' ? '🏆 도전 보기' : '📖 학습 보기';
+    $('stBack').textContent = SV.mode === 'preview' ? '◀ 강사 화면' : '◀ 나가기';
     var stage = clear($('stage'));
-    var cards = unit['카드'] || [];
-    SV.cards = cards.map(function (c, i) { var info = renderCard(c, i, cards.length, unit); stage.appendChild(info.el); return info; });
-    applyReveal();
+    SV.cards = plan.map(function (oi, j) { var info = renderCard(all[oi], j, plan.length, unit, oi); stage.appendChild(info.el); return info; });
+    if (only) SV.cards.forEach(function (info) {   // 틀린 것만 다시 : 지난번에 맞힌 네모는 채운 채로
+      var o = only[info.orig] || {};
+      info.blanks.forEach(function (bk) { if (!(o.blanks && o.blanks[bk.k])) { fillBlank(bk, false); bk.pre = true; bk.el.classList.add('pre'); } });
+    });
+    SV.cards.forEach(markNext);
     fitStage();
     SV.cards.forEach(fitCard);
     goCard(0);
-  }
-  function applyReveal() {
-    $('stReveal').textContent = SV.reveal ? '가림 켜기' : '가림 끄기';
-    $('stReveal').title = SV.reveal ? '학생처럼 네모를 가리고 퀴즈 답을 숨겨요' : '네모·퀴즈 정답을 다 보여요';
-    $('vStudy').classList.toggle('reveal', SV.reveal);
-    SV.cards.forEach(function (info) {
-      info.blanks.forEach(function (bk) {
-        if (SV.reveal) { var b = clear(bk.el); b.appendChild(document.createTextNode(bk.cz.answer)); b.className = 'cz filled shown'; }
-        else if (!bk.done) { clear(bk.el).appendChild(h('span', { class: 'qm', text: '?' })); bk.el.className = 'cz'; }
-      });
-      if (info.quiz && !info.answered) {
-        if (SV.reveal) showAnswer(info, null);
-        else { info.ansEl.className = 'ans'; clear(info.ansEl); }
-      }
-      markNext(info);
-    });
   }
   function fitStage() {
     var wrap = $('stageWrap'), sec = $('vStudy');
@@ -2290,48 +2392,128 @@
   }
   function afterProgress() {
     var info = SV.cards[SV.cur]; if (!info) return;
-    var ok = complete(info), last = SV.cur === SV.cards.length - 1;
+    var ok = complete(info), last = SV.cur === SV.cards.length - 1, learn = SV.phase === 'learn';
     var nx = $('stNext');
     nx.classList.toggle('locked', !ok);
-    nx.textContent = last ? (SV.mode === 'preview' ? '끝' : '끝 · 단원 목록') : (ok ? '다음 ▶' : '🔒 다음');
+    if (!last) nx.textContent = ok ? '다음 ▶' : '🔒 다음';
+    else if (learn) nx.textContent = planCards(SV.unit, 'challenge').length ? (SV.mode === 'preview' ? '🏆 도전 보기' : '🏆 문제 도전하기') : '끝';
+    else nx.textContent = ok ? '점수 보기 ▶' : '🔒 점수 보기';
     $('stPrev').disabled = SV.cur === 0;
-    var left = info.blanks.filter(function (b) { return !b.done; }).length;
-    $('stHint').textContent = SV.reveal ? '' : (left ? '네모 ' + left + '개를 눌러 채우면 다음 카드가 열려요' : (info.quiz && !info.answered ? '답을 고르면 다음 카드가 열려요' : ''));
-    if (ok && SV.mode === 'student' && last) noteSeen();
+    $('stAuto').hidden = !learn || last;
+    if (last && SV.timer) stopAuto();
+    var left = info.blanks.filter(function (b) { return !b.done; }).length, h0 = $('stageWrap').clientHeight;
+    $('stHint').textContent = learn ? (info.lrn ? '파란 점선 칸은 문제 도전에서 물어봐요' : '')
+      : (SV.mode === 'preview' ? (left || (info.quiz && !info.answered) ? '미리보기 · 풀어 봐도 기록 안 남음' : '')
+        : (left ? '네모 ' + left + '개를 채우면 다음 카드가 열려요' : (info.quiz && !info.answered ? '답을 고르면 다음 카드가 열려요' : '')));
+    if ($('stageWrap').clientHeight !== h0) fitStage();   // 안내 줄 높이가 바뀌었으면 카드 크기 다시
   }
-  function nextCard(fromAuto) {
+  // how : 'btn'(다음 단추) · 'tap'(카드 누름 · 쓸기 · 화살표 키) · 'auto'. 마지막 카드에서는 단추로만 넘어감
+  function nextCard(how) {
     var info = SV.cards[SV.cur];
     if (!complete(info)) {
-      if (fromAuto) return;
+      if (how === 'auto') return;
       toast(info.blanks.some(function (b) { return !b.done; }) ? '네모를 모두 채워야 다음 카드로 넘어가요.' : '답을 고르면 다음 카드로 넘어가요.');
       var nb = nextBlank(info);
       if (nb) { nb.el.classList.remove('nudge'); void nb.el.offsetWidth; nb.el.classList.add('nudge'); }
       return;
     }
-    if (SV.cur < SV.cards.length - 1) goCard(SV.cur + 1);
-    else { stopAuto(); if (!fromAuto) leaveStudy(); }
+    if (SV.cur < SV.cards.length - 1) { goCard(SV.cur + 1); return; }
+    stopAuto();
+    if (how !== 'btn') return;
+    if (SV.phase === 'learn') {
+      if (planCards(SV.unit, 'challenge').length) runCards('challenge', null);   // 학습 끝은 마지막 카드를 볼 때 이미 저장됨
+      else leaveStudy();
+    } else showScore();
   }
   function prevCard() { goCard(SV.cur - 1); }
   function stopAuto() { if (SV.timer) { clearInterval(SV.timer); SV.timer = null; } var b = $('stAuto'); if (b) b.textContent = '▶ 자동'; }
   function toggleAuto() {
     if (SV.timer) { stopAuto(); return; }
-    SV.timer = setInterval(function () { if ($('vStudy').hidden) { stopAuto(); return; } if (!SV.czOpen) nextCard(true); }, 5000);
+    SV.timer = setInterval(function () { if ($('vStudy').hidden) { stopAuto(); return; } if (!SV.czOpen) nextCard('auto'); }, 5000);
     $('stAuto').textContent = '⏸ 멈춤';
   }
-  function leaveStudy(fromBack) {
-    if (!fromBack && history.state && history.state.bokaStudy) { history.back(); return; }   // popstate 가 다시 부름
+
+  /* ---------- 점수 (도전 끝) ---------- */
+  // 이번 판 문항 : 네모(지난번에 맞혀 채워 둔 칸 빼고) + 퀴즈, 맞음은 첫 시도
+  function tally() {
+    var out = [];
+    SV.cards.forEach(function (info) {
+      info.blanks.forEach(function (bk) {
+        if (bk.pre) return;
+        out.push({ orig: info.orig, k: bk.k, kind: '네모', ok: bk.firstOk === true, text: contextOf(bk.src, bk.nth, function (a) { return '[' + a + ']'; }),
+          hid: contextOf(bk.src, bk.nth, function () { return '\u0001'; }, function () { return '\u0002'; }), picked: bk.picked });   // 같은 줄 다른 네모도 가림
+      });
+      if (info.quiz) out.push({ orig: info.orig, kind: '퀴즈', ok: info.correct === true, text: BokaStudy.plain(info.quiz['문제']) + ' → 정답 ' + BokaStudy.correctText(info.quiz),
+        hid: BokaStudy.plain(info.quiz['문제']), picked: info.answerText });
+    });
+    return out;
+  }
+  function showScore() {
+    var items = tally(), right = items.filter(function (x) { return x.ok; }).length, wrong = items.filter(function (x) { return !x.ok; });
+    var retry = !!SV.only;
+    if (SV.mode === 'student' && ST.student && !retry) {   // 처음부터 푼 판만 「도전 점수」 로 남김(다시 풀기는 강사 기록에만)
+      var m = studyStats(), u = unitStat(m);
+      u.ch = { n: items.length, right: right, at: new Date().toISOString() };
+      if (!u.best || right / items.length > u.best.right / u.best.n) u.best = u.ch;
+      saveStudyStats(m);
+    }
+    SV.lastWrong = {};
+    wrong.forEach(function (x) {
+      var o = SV.lastWrong[x.orig] || (SV.lastWrong[x.orig] = { blanks: {}, quiz: false });
+      if (x.kind === '네모') o.blanks[x.k] = true; else o.quiz = true;
+    });
     stopAuto(); closeChooser();
+    show('vScore');
+    $('scTitle').textContent = !wrong.length ? '🎉 모두 맞혔어요!' : (retry ? '🔁 다시 도전 끝!' : '🏆 도전 끝!');
+    var big = clear($('scBig'));
+    big.appendChild(document.createTextNode(items.length + '문제 중 '));
+    big.appendChild(h('b', { text: String(right) }));
+    big.appendChild(document.createTextNode('개 맞힘'));
+    $('scSub').textContent = (retry ? '틀렸던 것만 다시 푼 점수예요.' : '네모 ' + items.filter(function (x) { return x.kind === '네모'; }).length + ' · 퀴즈 ' + items.filter(function (x) { return x.kind === '퀴즈'; }).length + ' · 처음 고른 답으로 셌어요.') +
+      (SV.mode === 'preview' ? ' (미리보기 — 기록 안 남음)' : '');
+    var ol = clear($('scWrong'));
+    $('scWrongHead').hidden = ol.hidden = !wrong.length;
+    wrong.forEach(function (x) {
+      // 정답은 가린 채(「틀린 것만 다시」 전에 답이 보이지 않게) — 「정답 보기」 를 누르면 그 줄만 펼침
+      var tx = h('span', { class: 'sctext' }, x.hid.split(/([\u0001\u0002])/).map(function (t) {   // 가린 빈칸은 한 덩이(줄 안 갈림) · 물은 칸 [ ? ] · 같은 줄 다른 칸 [ … ]
+        return t === '\u0001' ? h('span', { class: 'scq', text: '[ ? ]' }) : t === '\u0002' ? h('span', { class: 'scq oth', text: '[ … ]' }) : document.createTextNode(t);
+      }));
+      var sb = h('button', { class: 'scshow', type: 'button', text: '정답 보기', onclick: function () { tx.textContent = x.text; sb.remove(); } });
+      ol.appendChild(h('li', null, [h('span', { class: 'tag ' + (x.kind === '퀴즈' ? 'sen' : 'wrd'), text: x.kind }), tx, sb,
+        x.picked !== undefined && x.picked !== '' ? h('span', { class: 'small', text: '  고른 답 : ' + x.picked }) : null]));
+    });
+    $('scRetry').hidden = !wrong.length;
+    $('scBack').textContent = SV.mode === 'preview' ? '◀ 강사 화면' : '◀ 단원 목록으로';
+  }
+
+  /* ---------- 나가기 · 안드로이드 「뒤로」 ---------- */
+  // 기록 칸 : [단원 목록] → bokaPick(고르기) → bokaStudy(카드 · 점수). 미리보기는 [강사 화면] → bokaStudy
+  function leaveStudy() {   // 카드 · 점수 → 고르기(미리보기면 강사 화면)
+    if (history.state && history.state.bokaStudy) { history.back(); return; }   // popstate 가 이어서
+    if (SV.mode === 'student') showPick(false); else exitFlow();
+  }
+  function toUnits() {      // 점수 → 단원 목록(기록 두 칸을 한 번에 걷음)
+    var s = history.state || {}, n = s.bokaStudy ? (SV.mode === 'student' && SV.pickPushed ? 2 : 1) : (s.bokaPick ? 1 : 0);
+    if (n) history.go(-n); else exitFlow();
+  }
+  function exitFlow() {
+    stopAuto(); closeChooser();
+    SV.pickPushed = false;
     var b = SV.back; SV.back = null;
     if (b) b(); else goHome();
   }
+  function inFlow() { return !$('vStudy').hidden || !$('vScore').hidden || !$('vPick').hidden; }
   window.addEventListener('popstate', function () {
-    if ($('vStudy').hidden) return;
-    if (SV.czOpen) {           // 고르기 창이 열려 있으면 「뒤로」 는 창만 닫음
+    if (!inFlow()) return;
+    if (!$('vStudy').hidden && SV.czOpen) {           // 고르기 창이 열려 있으면 「뒤로」 는 창만 닫음
       if (SV.czOpen.answered) czNext(); else closeChooser();
       try { history.pushState({ bokaStudy: 1 }, '', location.href); } catch (e) { /* 무시 */ }
       return;
     }
-    leaveStudy(true);
+    var s = history.state || {};
+    if (s.bokaStudy) return;                          // 앞으로 가기 등 — 그대로
+    if (s.bokaPick && SV.mode === 'student' && SV.unit) { showPick(false); return; }
+    exitFlow();
   });
 
   /* ---------- 강사 : 교재 ---------- */
@@ -2448,10 +2630,15 @@
     $('subjBack').addEventListener('click', function () { chooseStudent(ST.student); });
     $('unitsBack').addEventListener('click', goSubjects);
     $('stBack').addEventListener('click', function () { leaveStudy(); });
-    $('stNext').addEventListener('click', function () { nextCard(false); });
+    $('stNext').addEventListener('click', function () { nextCard('btn'); });
     $('stPrev').addEventListener('click', prevCard);
     $('stAuto').addEventListener('click', toggleAuto);
-    $('stReveal').addEventListener('click', function () { SV.reveal = !SV.reveal; applyReveal(); SV.cards.forEach(fitCard); afterProgress(); });
+    $('stSwitch').addEventListener('click', function () { runCards(SV.phase === 'learn' ? 'challenge' : 'learn', null); });   // 강사 미리보기 : 학습 ↔ 도전
+    $('pkLearn').addEventListener('click', function () { runCards('learn', null); });
+    $('pkChal').addEventListener('click', pickChallenge);
+    $('pkBack').addEventListener('click', function () { if (history.state && history.state.bokaPick) history.back(); else exitFlow(); });
+    $('scRetry').addEventListener('click', function () { runCards('challenge', SV.lastWrong); });
+    $('scBack').addEventListener('click', toUnits);
     $('czNext').addEventListener('click', czNext);
     $('czClose').addEventListener('click', function () { if (SV.czOpen && SV.czOpen.answered) czNext(); else closeChooser(); });
     var wrap = $('stageWrap'), x0 = null, y0 = 0;
@@ -2460,16 +2647,16 @@
       if (x0 === null) return;
       var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
       x0 = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { SV.swiped = Date.now(); if (dx < 0) nextCard(false); else prevCard(); }
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { SV.swiped = Date.now(); if (dx < 0) nextCard('tap'); else prevCard(); }
     });
     wrap.addEventListener('click', function (e) {
       if (e.target.closest('button,input') || (SV.swiped && Date.now() - SV.swiped < 400)) return;
       var r = wrap.getBoundingClientRect();
-      if (e.clientX < r.left + r.width / 3) prevCard(); else nextCard(false);
+      if (e.clientX < r.left + r.width / 3) prevCard(); else nextCard('tap');
     });
     document.addEventListener('keydown', function (e) {
       if ($('vStudy').hidden || SV.czOpen || /INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
-      if (e.key === 'ArrowRight') nextCard(false);
+      if (e.key === 'ArrowRight') nextCard('tap');
       if (e.key === 'ArrowLeft') prevCard();
     });
     window.addEventListener('resize', function () { if (!$('vStudy').hidden) fitStage(); });
@@ -2572,7 +2759,12 @@
     Array.prototype.forEach.call(document.querySelectorAll('#tTabs button'), function (b) {
       b.addEventListener('click', function () { tab(b.getAttribute('data-tab')); });
     });
-    $('btnLogout').addEventListener('click', function () { sessionStorage.removeItem('boka.pin'); ST.pin = ''; goHome(); });
+    $('btnLogout').addEventListener('click', function () { goHome(); });
+    $('btnForgetPin').addEventListener('click', function () {
+      if (!confirm('이 기기에서 강사 비밀번호를 잊을까요?\n다음에 강사 화면에 들어올 때 다시 물어요.\n(따님이 함께 쓰는 기기라면 잊어 두세요.)')) return;
+      try { localStorage.removeItem('boka.pin'); } catch (x) {}
+      ST.pin = ''; goHome(); toast('이 기기에서 비밀번호를 잊었어요.');
+    });
     $('btnProgReload').addEventListener('click', loadProgress);
     $('fItems').addEventListener('input', preview);
     $('btnSaveSet').addEventListener('click', saveSet);

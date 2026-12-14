@@ -11,11 +11,17 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232f6fde'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EAb%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232f6fde'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EAb%3C/text%3E%3C/svg%3E">
 <style>
-  :root { --blue:#2f6fde; --ink:#1d2433; --mute:#5d6678; --bg:#f4f6fb; --card:#fff; --line:#dfe4ee;
-          --ok:#17823a; --okbg:#e2f5e7; --near:#a45200; --nearbg:#fff0d6; --miss:#c4262e; --missbg:#fde3e4; }
+  :root { --blue:#2f6fde; --ink:#221714; --mute:#555555; --bg:#F4F3FF; --card:#fff; --line:#E2E2EA;
+          --ok:#17823a; --okbg:#e2f5e7; --near:#a45200; --nearbg:#fff0d6; --miss:#c4262e; --missbg:#fde3e4;
+          /* 12-14 관리 화면 계열 토큰 (--blue 는 아이 색 자리라 덮지 않는다) */
+          --navy:#4F49CF; --navy-dk:#2F2A8C; --navy-lift:#152886; --navy-wash:#EEEDFF; --t2:#E9E7FF; --t4:#CAC6F7;
+          --line-strong:#C3C3D0; --sunk:#F5F5F7; --frame:#E3A52E; --brass:#B8962E; --note-bg:#FFF6DA; --note-ink:#5C4A00;
+          --clay:#C63837; --clay-wash:#FBEAEA;
+          --shadow:0 1px 2px rgba(34,23,20,.06), 0 10px 26px -14px rgba(21,40,134,.34);
+          --font:"Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system, sans-serif; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin:0; font: 20px/1.45 system-ui, -apple-system, "Noto Sans KR", "Malgun Gothic", sans-serif; color:var(--ink); background:var(--bg); }
+  body { margin:0; font: 20px/1.45 var(--font); color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; }
   header { position: sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; padding:10px 14px; background:var(--blue); color:#fff; }
   header h1 { font-size:22px; margin:0; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   header .who { font-weight:700; }
@@ -131,6 +137,11 @@
   /* ---------- 공부하기 ---------- */
   .big.subj { min-height:110px; }
   .tag.okt { background:var(--okbg); color:var(--ok); } .tag.not { background:#eceef3; color:var(--mute); }
+  .tag.who { background:#fff0d6; color:#7a4300; } .tag.whoall { background:#eceef3; color:var(--mute); }
+  .setrow input[type=checkbox] { width:28px; height:28px; flex:none; }
+  .tgbar { background:#f7f9fd; border:1px solid var(--line); border-radius:12px; padding:4px 12px; margin:8px 0; }
+  .tgbar input[type=search] { flex:1; min-width:180px; min-height:52px; font-size:20px; padding:0 12px; border:2px solid var(--line); border-radius:12px; }
+  .btn.on { background:var(--blue); color:#fff; border-color:var(--blue); }
   .unitrow .setname { display:flex; flex-direction:column; }
   .okmsg { color:var(--ok); font-weight:700; }
   .warnlist { font-size:16px; color:var(--near); margin:6px 0; padding-left:24px; }
@@ -281,6 +292,132 @@
   .czopt.shake { animation:shake .5s; }
   .czwhy { margin:12px 0 0; font-size:19px; background:var(--missbg); color:#7a1e24; border-radius:12px; padding:10px 12px; }
   .czsheet .btn { width:100%; margin-top:12px; }
+  /* ---------- 12-14 테마 : 보강 신청 관리 화면 계열 (마님 고름 · 로고·학원 이름 없음) ----------
+     강사 쪽(vTeacher · vLogin · vSettings) = 관리 화면 꼴 : 남색 주 단추 · 주황 틀 · 숫자 배지 둥근 탭 · 얇은 회색 칸선
+     아이 쪽 = 크기·터치(48px↑)는 그대로, 색 · 테두리 · 모서리만 같은 계열. 아이 색(--blue)은 머리 띠 · 큰 주 단추 · .btn.pri 에 그대로
+     #stage(카드뉴스 1080) 안은 손대지 않는다 — .tag 규칙은 :not(#stage *) 로 막음 */
+  header :focus-visible, main > section:not(#vStudy) :focus-visible, .czpanel :focus-visible { outline:3px solid var(--navy); outline-offset:2px; }
+  .qbadge { border-radius:6px; background:#FFF3BF; color:var(--note-ink); box-shadow:inset 0 0 0 1px var(--brass); }
+  .banner { background:var(--note-bg); color:var(--ink); border:1px solid #F3DFA0; border-radius:6px; box-shadow:inset 4px 0 var(--frame); padding-left:16px; }
+  .micmsg { background:var(--note-bg); box-shadow:inset 4px 0 var(--frame); border-radius:10px; }
+  /* 아이 화면 : 큰 단추 · 카드 */
+  .big { border:2px solid var(--line-strong); border-radius:16px; box-shadow:var(--shadow);
+         transition-property:border-color, box-shadow, transform; transition-duration:.12s; transition-timing-function:ease-out; }
+  .big:hover { border-color:var(--blue); }
+  .big { min-width:0; word-break:keep-all; overflow-wrap:anywhere; }   /* 띄어쓰기 없는 긴 이름도 단추 밖으로 안 넘게 */
+  .big.main { border-color:var(--blue); }
+  .big.main.study { border-color:#1f3a5f; }
+  .big.main.lock { border-color:var(--line-strong); box-shadow:none; }
+  .card { border:3px solid var(--frame); border-radius:16px; box-shadow:0 10px 22px -16px rgba(0,0,0,.35); }
+  .btn { border:2px solid var(--line-strong); border-radius:12px; transition-property:border-color, background-color, color, transform; transition-duration:.12s; }
+  .btn:hover:not(:disabled) { border-color:var(--blue); }
+  .btn:active:not(:disabled) { transform:scale(.98); }
+  .btn.pri:hover:not(:disabled), .btn.on:hover:not(:disabled) { filter:brightness(.92); }
+  .btn.danger { color:var(--clay); border-color:#E7A9A8; }
+  .btn.danger:hover:not(:disabled) { background:var(--clay-wash); border-color:var(--clay); }
+  .btn:disabled { opacity:1; background:var(--sunk); border-color:var(--line); color:var(--mute); cursor:not-allowed; }
+  .bar { background:var(--t2); }
+  .sumrow { border:1px solid var(--line-strong); border-radius:12px; }
+  .scshow { border-radius:8px; border-color:var(--line-strong); }
+  .czpanel { border-top:4px solid var(--frame); }
+  .toast { border-radius:8px; background:var(--ink); }
+  .toast.err { background:#9c1d24; }
+  /* 작은 칩 (단어 · 문장 · 퀴즈 · 👀 보이는 학생 · 승인) */
+  .tag:not(#stage *) { display:inline-block; line-height:1.45; padding:1px 9px; border-radius:5px; background:#fff; color:var(--mute); box-shadow:inset 0 0 0 1px var(--line-strong); }
+  .tag.wrd:not(#stage *) { background:#E6ECF5; color:#17385F; box-shadow:inset 0 0 0 1px #A9BBD6; }
+  .tag.sen:not(#stage *) { background:var(--navy-wash); color:#3F39B8; box-shadow:inset 0 0 0 1px var(--t4); }
+  .tag.okt:not(#stage *) { background:#EAF6EF; color:#22603D; box-shadow:inset 0 0 0 1px #2E8B57; }
+  .tag.not:not(#stage *) { background:var(--sunk); color:var(--mute); box-shadow:inset 0 0 0 1px var(--line-strong); }
+  .tag.who:not(#stage *) { background:#FFF3BF; color:var(--note-ink); box-shadow:inset 0 0 0 1px var(--brass); }
+  .tag.whoall:not(#stage *) { background:#fff; color:var(--mute); box-shadow:inset 0 0 0 1px var(--line-strong); }
+
+  /* ---- 강사 쪽 머리 : 흰 머리 + 아래 먹선, 위 4px 띠는 아이 색(--blue) 그대로 ---- */
+  body[data-view=vTeacher], body[data-view=vLogin], body[data-view=vSettings] { background:#fff; }
+  body[data-view=vTeacher] main { max-width:1200px; }
+  body[data-view=vTeacher] header, body[data-view=vLogin] header, body[data-view=vSettings] header {
+    background:#fff; color:var(--ink); border-bottom:2px solid var(--ink); box-shadow:inset 0 4px var(--blue); padding-top:12px; padding-bottom:8px; }
+  body[data-view=vTeacher] header h1, body[data-view=vLogin] header h1, body[data-view=vSettings] header h1 { font-size:20px; font-weight:800; letter-spacing:-.01em; }
+  body[data-view=vTeacher] header .who, body[data-view=vLogin] header .who, body[data-view=vSettings] header .who { font-size:15px; color:var(--navy-lift); background:var(--navy-wash); box-shadow:inset 0 0 0 1px var(--t4); padding:1px 8px; border-radius:4px; vertical-align:2px; }
+  body[data-view=vTeacher] header .who:empty, body[data-view=vLogin] header .who:empty, body[data-view=vSettings] header .who:empty { display:none; }
+  body[data-view=vTeacher] header button, body[data-view=vLogin] header button, body[data-view=vSettings] header button {
+    background:#fff; color:var(--ink); border:1px solid var(--line-strong); border-radius:6px; }
+  body[data-view=vTeacher] header button:hover, body[data-view=vLogin] header button:hover, body[data-view=vSettings] header button:hover { border-color:var(--navy); color:var(--navy); }
+  #vLogin h2, #vSettings h2 { font-size:22px; font-weight:800; letter-spacing:-.02em; margin:6px 0 14px; }
+  #vLogin .card, #vSettings .card { border-width:4px; padding:20px 22px; }
+  #vLogin .card { max-width:460px; }
+
+  /* ---- 탭 : 둥근 손잡이 + 숫자 배지, 고른 탭은 흰 바탕 주황 굵은 테가 아래 쪽(.tpane)과 한 몸 ---- */
+  #tTabs { align-items:flex-end; gap:6px; margin:4px 0 0; padding:0 0 0 18px; position:relative; z-index:1; }
+  #tTabs button { min-height:44px; padding:0 14px; font-size:15.5px; font-weight:600; border:1px solid var(--line-strong); border-radius:6px; background:#fff; color:var(--ink); }
+  #tTabs button:hover { border-color:var(--navy); color:var(--navy); }
+  #btnForgetPin, #btnLogout { align-self:center; margin-bottom:6px; }
+  #tTabs button[data-tab] { display:inline-flex; align-items:center; white-space:nowrap; min-height:52px; margin-bottom:4px; padding:0 20px;
+    font-size:17px; font-weight:700; color:#3D4659; background:#EEF1F6; border:1px solid #8E9AB0; border-top:4px solid #8E9AB0; border-bottom:0; border-radius:12px 12px 0 0;
+    box-shadow:inset 0 -6px 8px -8px rgba(0,0,0,.25); transition-property:background-color, color, border-color; transition-duration:.12s; }
+  #tTabs button[data-tab]:hover { background:#fff; color:var(--navy-dk); border-color:var(--navy); }
+  #tTabs button[data-tab].on, #tTabs button[data-tab].on:hover { min-height:60px; margin-bottom:-4px; position:relative; z-index:2; font-size:18px; font-weight:800;
+    background:#fff; color:#6B4600; border:4px solid var(--frame); border-bottom:4px solid #fff; box-shadow:0 -4px 10px -4px rgba(0,0,0,.25); }
+  #tTabs button[data-tab][data-n]::after { content:attr(data-n); margin-left:8px; padding:0 7px; border-radius:4px; font:700 13.5px/1.5 Consolas, var(--font);
+    font-variant-numeric:tabular-nums; background:#D3DDEC; color:#17385F; }
+  #tTabs button[data-tab].on[data-n]::after { background:#6B4600; color:#fff; }
+  #vTeacher .tpane { border:4px solid var(--frame); border-radius:16px; padding:16px clamp(10px, 2vw, 20px) 18px; background:#fff; box-shadow:0 10px 22px -14px rgba(0,0,0,.35); }
+
+  /* ---- 강사 쪽 안 : 얇은 회색 칸선 · 남색 주 단추 ---- */
+  #vTeacher .card { border:1px solid var(--line); border-radius:8px; box-shadow:none; padding:14px 16px; }
+  #vTeacher h3 { font-size:17.5px; font-weight:800; margin:0 0 12px; padding:6px 10px; color:var(--navy-lift); background:var(--navy-wash); border-bottom:2px solid var(--navy); border-radius:6px 6px 0 0; }
+  #vTeacher h4 { font-size:15px; font-weight:700; color:var(--mute); margin:16px 0 6px; }
+  #vTeacher .small, #vTeacher .note, #vSettings .small, #vLogin .small { font-size:14.5px; color:var(--mute); }
+  #vTeacher .btn, #vLogin .btn, #vSettings .btn { min-height:44px; padding:0 14px; font-size:15.5px; font-weight:600; border:1px solid var(--line-strong); border-radius:4px; background:#fff; color:var(--ink); filter:none; }
+  #vTeacher .btn:hover:not(:disabled), #vLogin .btn:hover:not(:disabled), #vSettings .btn:hover:not(:disabled) { border-color:var(--navy); color:var(--navy); }
+  #vTeacher .btn.pri, #vTeacher .btn.on, #vLogin .btn.pri, #vSettings .btn.pri, #vSettings .btn.on { background:var(--navy); border-color:var(--navy); color:#fff; }
+  #vTeacher .btn.pri:hover:not(:disabled), #vTeacher .btn.on:hover:not(:disabled), #vLogin .btn.pri:hover:not(:disabled), #vSettings .btn.pri:hover:not(:disabled), #vSettings .btn.on:hover:not(:disabled) { background:var(--navy-dk); border-color:var(--navy-dk); color:#fff; filter:none; }
+  #vTeacher .btn.danger, #vSettings .btn.danger { color:var(--clay); border-color:var(--clay); }
+  #vTeacher .btn.danger:hover:not(:disabled), #vSettings .btn.danger:hover:not(:disabled) { background:var(--clay-wash); color:var(--clay); border-color:var(--clay); }
+  #vTeacher .btn:disabled, #vLogin .btn:disabled, #vSettings .btn:disabled { background:var(--sunk); border-color:var(--line); color:var(--mute); }
+  #vTeacher input[type=text], #vTeacher input[type=search], #vTeacher textarea, #vSettings input[type=url], #vSettings select {
+    font-size:16px; min-height:44px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:4px; background:#fff; }
+  #vTeacher textarea { font-size:15px; line-height:1.5; }
+  #vTeacher input:focus, #vTeacher textarea:focus, #vSettings input:focus, #vSettings select:focus, #vLogin input:focus { border-color:var(--navy); box-shadow:0 0 0 3px rgba(79,73,207,.22); outline:none; }
+  #vTeacher input[type=checkbox], #vTeacher input[type=radio], #vSettings input[type=checkbox] { accent-color:var(--navy); }
+  #vTeacher label.chk, #vSettings label.chk { font-size:16px; }
+  #vTeacher label.chk input, #vSettings label.chk input { width:22px; height:22px; }
+  #vTeacher .field > span, #vSettings .field > span, #vLogin .field > span { font-size:15px; }
+  #vLogin .pinbox input { font-family:Consolas, var(--font); border:1px solid var(--line-strong); border-radius:4px; background:var(--sunk); }
+  #vTeacher .tgbar { background:var(--sunk); border:1px solid var(--line); border-radius:8px; padding:2px 12px; }
+  #vTeacher .tgbar input[type=search] { min-height:44px; font-size:16px; border-width:1px; border-radius:4px; }
+  #vTeacher .setrow, #vTeacher .sturow { border-bottom:1px solid var(--line); padding:8px 4px; gap:8px 10px; }
+  #vTeacher .setrow:hover { background:#FAFAFD; }
+  #vTeacher .setrow .setname { font-size:18px; min-width:0; overflow-wrap:anywhere; }
+  #vTeacher .setrow input[type=checkbox] { width:24px; height:24px; }
+  #vTeacher .tag:not(#stage *) { font-size:13.5px; }
+  #vTeacher .tbl { font-size:15px; border-top:1px solid var(--line-strong); }
+  #vTeacher .tbl th { background:#F1F2F6; color:var(--ink); font-size:13.5px; font-weight:700; border-bottom:1px solid var(--line-strong); padding:7px 8px; }
+  #vTeacher .tbl td { border-bottom:1px solid var(--line); padding:7px 8px; }
+  #vTeacher .tbl tbody tr:hover > td { background:#FAFAFD; }
+  #vTeacher .kpi { background:#fff; border:1px solid var(--line); border-radius:4px; box-shadow:inset 0 3px var(--navy); padding:10px 14px; }
+  #vTeacher .kpi span { font-size:13.5px; color:var(--mute); }
+  #vTeacher .kpi b { font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+  #vTeacher .kpi small { font-size:13px; color:var(--mute); }
+  #vTeacher .chart { border-bottom:2px solid var(--line-strong); }
+  #vTeacher .chart .col i { background:var(--t4); }
+  #vTeacher .chart .col i.great, #vTeacher .chart .col i.good { background:#4caf6e; } #vTeacher .chart .col i.soso { background:#f0a23c; } #vTeacher .chart .col i.low { background:#e0565e; }
+  #vTeacher ol.weak { font-size:17px; }
+  #vSettings .share { border-top:1px solid var(--line); }
+  #vSettings .share canvas { border-color:var(--line-strong); }
+  @media (max-width: 600px) {
+    #tTabs { padding-left:8px; gap:4px; }
+    #tTabs .sp { order:-1; flex:1 1 100%; height:0; }
+    #btnForgetPin, #btnLogout { order:-2; margin-bottom:8px; }
+    #btnForgetPin { margin-left:auto; }
+    #tTabs button[data-tab] { flex:1 1 auto; justify-content:center; padding:0 8px; font-size:15px; }
+    #tTabs button[data-tab].on, #tTabs button[data-tab].on:hover { font-size:15.5px; }
+    #tTabs button[data-tab][data-n]::after { margin-left:5px; padding:0 5px; font-size:12.5px; }
+    #vTeacher .tpane { border-radius:12px; padding:12px 10px 14px; }
+    #vTeacher .card { border:0; border-radius:0; padding:0; margin-bottom:22px; }   /* 좁은 폭 : 주황 틀 안에 상자를 겹치지 않음 */
+    #vTeacher .unitrow .setname { flex-basis:100%; }
+    #vTeacher .kpi { padding:8px 10px; } #vTeacher .kpi b { font-size:21px; }
+    #vLogin .card, #vSettings .card { padding:16px 14px; }
+  }
   @media (max-width: 520px) {
     body { font-size:18px; } .score b { font-size:56px; } .ctrl .btn { min-height:64px; } .mic { min-height:92px; } .card { padding:14px; } h2 { font-size:24px; } .kpis { grid-template-columns:1fr 1fr 1fr; } .kpi b { font-size:22px; }
     .big { font-size:26px; } .big.name { font-size:30px; }
@@ -456,6 +593,7 @@
     <div class="tpane" id="t_sets" hidden>
       <div class="card">
         <h3>세트 목록</h3>
+        <div class="tgbar" id="setTgBar"></div>
         <div id="setAdminList"></div>
         <div class="row"><button class="btn" id="btnNewSet" type="button">＋ 새 세트</button></div>
       </div>
@@ -468,6 +606,9 @@
             <label class="chk"><input type="radio" name="fType" value="문장"> 문장</label>
           </div>
         </div>
+        <div class="field"><span>보이는 학생 — 아무도 안 고르면 모두에게 보여요</span>
+          <div class="row" id="fWho"></div>
+        </div>
         <label class="field"><span>문항 붙여 넣기 — 엑셀에서 「영어 | 뜻」 두 칸을 복사해 그대로 붙여 넣으세요 (한 줄에 한 문항)</span>
           <textarea id="fItems" spellcheck="false" placeholder="apple&#9;사과&#10;banana&#9;바나나"></textarea></label>
         <div id="fPreview" class="tblwrap"></div>
@@ -478,6 +619,7 @@
       <div class="card">
         <h3>교재 단원 (공부하기)</h3>
         <p class="small">학생에게는 「승인」 한 단원만 보여요. 교재 내용은 이 앱 파일이 아니라 구글 시트 「교재」 탭에만 저장됩니다.</p>
+        <div class="tgbar" id="unitTgBar"></div>
         <div id="unitAdminList"></div>
       </div>
       <div class="card">
@@ -519,6 +661,8 @@
       <div id="sShare" class="share" hidden>
         <h3>다른 태블릿·휴대폰으로 옮기기</h3>
         <p class="small">다른 기기의 카메라(또는 크롬 주소창 오른쪽 렌즈)로 이 QR 을 찍으면, 서버 주소까지 들어간 앱이 열려요. 가족 기기에만 쓰세요.</p>
+        <div class="row" id="sShareWho"></div>
+        <p class="small" id="sShareNote"></p>
         <canvas id="sQR" width="260" height="260" aria-label="서버 주소가 든 앱 링크 QR"></canvas>
         <p class="small link" id="sLink"></p>
         <div class="row"><button class="btn" id="btnCopyLink" type="button">링크 복사</button></div>
@@ -1218,6 +1362,35 @@
     } catch (e) { /* 주소 읽기 실패는 그냥 넘어감 */ }
   })();
 
+  /* ---------- 아이별 전용 앱 (2026-12-14) ----------
+     주소 끝이 ?u=이름 이면 이름 고르기 없이 그 아이 메뉴로 열고, 색 · 탭 이름 · 아이콘을 그 아이 것으로 바꾼다.
+     이름은 앱 파일에 적지 않는다(공개 파일) — 주소에만 있다. */
+  var KID = (function () {
+    try { var v = new URL(location.href).searchParams.get('u'); return v ? Array.from(v.replace(/[\u0000-\u001f<>"'&]/g, '').trim()).slice(0, 20).join('') : ''; } catch (e) { return ''; }
+  })();
+  var KID_COLORS = ['#c2185b', '#2e7d32', '#6a3fc1', '#c25700', '#00838f'];
+  function kidColor(name) {
+    var x = 5381;
+    for (var i = 0; i < name.length; i++) x = ((x * 33) ^ name.charCodeAt(i)) >>> 0;
+    return KID_COLORS[x % KID_COLORS.length];
+  }
+  function kidIcon(name, color) {
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="' + color + '"/>' +
+      '<text x="50" y="69" font-size="56" text-anchor="middle" fill="white" font-family="sans-serif" font-weight="bold">' + (Array.from(name).pop() || '') + '</text></svg>';
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+  (function applyKid() {
+    if (!KID) return;
+    var c = kidColor(KID), title = KID + ' 공부', icon = kidIcon(KID, c);
+    document.documentElement.style.setProperty('--blue', c);
+    document.title = title;
+    var m;
+    if ((m = document.querySelector('meta[name=theme-color]'))) m.setAttribute('content', c);
+    if ((m = document.querySelector('meta[name=application-name]'))) m.setAttribute('content', title);
+    var t = document.createElement('meta'); t.setAttribute('name', 'apple-mobile-web-app-title'); t.setAttribute('content', title); document.head.appendChild(t);
+    Array.prototype.forEach.call(document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]'), function (l) { l.setAttribute('href', icon); });
+  })();
+
   /* ---------- DOM 돕개 ---------- */
   function $(id) { return document.getElementById(id); }
   function h(tag, attrs, kids) {
@@ -1442,6 +1615,11 @@
 
   /* ---------- 처음 화면 ---------- */
   function goHome() {
+    if (KID) {                                         // 전용 앱 : 처음 화면 = 그 아이 메뉴
+      setHash('');
+      if (!cfg.api) { goSettings(); return; }
+      chooseStudent(KID); return;
+    }
     ST.student = null; setWho(''); setHash('');
     show('vHome');
     $('homeWarn').hidden = !!cfg.api;
@@ -1450,6 +1628,7 @@
   /* ---------- 학생 : 이름 → 세트 ---------- */
   function goStudents() {
     if (!cfg.api) { goSettings(); toast('서버 주소를 먼저 넣어 주세요.', 'err'); return; }
+    if (KID) { chooseStudent(KID); return; }
     show('vStudents'); setWho(''); setHash('');
     renderStudents();
     loadList().then(renderStudents, function (e) { if (!data.at) showListErr('stuList', e); });
@@ -1468,12 +1647,22 @@
     });
   }
   function statKey(set, en) { return String(set).trim().toLowerCase() + '\u0001' + String(en).trim().toLowerCase(); }
+  // 보이는 학생 : who 가 비었으면 모두, 아니면 그 이름들에게만(강사 화면 → 세트 · 교재)
+  function nameKey(n) { return String(n === null || n === undefined ? '' : n).trim().toLowerCase(); }
+  function canSee(x, who) {
+    var w = (x && x.who) || [];
+    if (!w.length || !who) return true;
+    var k = nameKey(who);
+    return w.some(function (n) { return nameKey(n) === k; });
+  }
+  function mySets() { return data.sets.filter(function (s) { return canSee(s, ST.student); }); }
   function pickStudent(name) {
     ST.student = name; setWho(name);
     ST.stats = LS.get('stats.' + name, {});
     show('vSets');
     $('setsTitle').textContent = name + ', 어떤 세트를 연습할까요?';
     renderSets();
+    if (KID) loadList().then(function () { if (ST.student === name && !$('vSets').hidden) renderSets(); }, function () { /* 기기에 남은 목록으로 */ });   // 전용 앱은 이름 고르기(목록 받기)를 건너뛰므로
     call('studentStats', { student: name }).then(function (j) {
       var m = {};
       (j.items || []).forEach(function (it) { m[statKey(it.set, it.target)] = { n: it.n, best: it.best }; });
@@ -1496,9 +1685,9 @@
     return { passed: passed, tried: tried, total: s.items.length };
   }
   function renderSets() {
-    var box = clear($('setList'));
-    if (!data.sets.length) { box.appendChild(h('p', { class: 'note', text: '세트가 없어요. 강사 화면 → 「세트」 에서 문항을 넣어 주세요.' })); return; }
-    data.sets.forEach(function (s) {
+    var box = clear($('setList')), sets = mySets();
+    if (!sets.length) { box.appendChild(h('p', { class: 'note', text: data.sets.length ? ST.student + '에게 보이는 세트가 아직 없어요. 강사 화면 → 「세트」 에서 보이는 학생을 정해 주세요.' : '세트가 없어요. 강사 화면 → 「세트」 에서 문항을 넣어 주세요.' })); return; }
+    sets.forEach(function (s) {
       var p = setProgress(s);
       var pct = p.total ? Math.round(100 * p.passed / p.total) : 0;
       box.appendChild(h('button', { class: 'big setbtn', onclick: function () { startSet(s, null); } }, [
@@ -1658,13 +1847,26 @@
     show('vTeacher'); setWho('강사');
     tab(ST.teacherTab || 'progress');
   }
+  function tabCounts() {   // 12-14 테마 : 탭 숫자 배지(버튼 글은 그대로 · CSS ::after 가 data-n 을 그린다)
+    var n = { sets: data.sets.length, students: data.students.length };
+    if (unitAdmin.length) n.units = unitAdmin.length;
+    if (lastProg) n.progress = lastProg.students.length;
+    Array.prototype.forEach.call(document.querySelectorAll('#tTabs button[data-tab]'), function (b) {
+      var k = b.getAttribute('data-tab');
+      if (n[k] === undefined) b.removeAttribute('data-n'); else b.setAttribute('data-n', String(n[k]));
+    });
+  }
   function tab(name) {
     ST.teacherTab = name;
+    tabCounts();
     Array.prototype.forEach.call(document.querySelectorAll('#tTabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
     Array.prototype.forEach.call(document.querySelectorAll('#vTeacher .tpane'), function (p) { p.hidden = p.id !== 't_' + name; });
     if (name === 'progress') loadProgress();
-    if (name === 'sets') { loadList().then(renderSetAdmin, function (e) { toast(e.message, 'err'); }); renderSetAdmin(); }
-    if (name === 'units') { loadUnitAdmin(); checkJson(); }
+    if (name === 'sets') {
+      var setsDrawn = function () { renderSetAdmin(); drawTargetBar('세트'); drawFormWho(formWho()); };
+      loadList().then(setsDrawn, function (e) { toast(e.message, 'err'); }); setsDrawn();
+    }
+    if (name === 'units') { loadUnitAdmin(); checkJson(); loadList().then(function () { drawTargetBar('단원'); }, function () { /* 기기에 남은 학생으로 */ }); }
     if (name === 'students') { stuDirty = false; renderStuAdmin(); loadList().then(function () { if (!stuDirty) renderStuAdmin(); }, function (e) { toast(e.message, 'err'); }); }
   }
 
@@ -1677,11 +1879,24 @@
       if (!ST.pin) goTeacher();
     });
   }
+  // 진행상황은 한 화면에서 모두 · 아이별로 걸러 본다(ST.progWho 빈 글 = 모두)
+  var lastProg = null;
   function renderProgress(j) {
-    var box = clear($('progBody'));
+    lastProg = j; tabCounts();
+    var box = clear($('progBody')), pw = ST.progWho || '';
+    if (pw && !j.students.some(function (s) { return nameKey(s.name) === nameKey(pw); })) pw = ST.progWho = '';
     box.appendChild(h('p', { class: 'small', text: '오늘 ' + j.today + ' · 이번 주는 ' + j.weekFrom + '(월)부터 · 통과 기준 ' + j.pass + '점' }));
+    if (j.students.length > 1) {
+      var fr = h('div', { class: 'row', id: 'progWho' }, [h('span', { class: 'small', text: '보기 :' })]);
+      [''].concat(j.students.map(function (s) { return s.name; })).forEach(function (n) {
+        fr.appendChild(h('button', { class: 'btn' + (nameKey(n) === nameKey(pw) ? ' on' : ''), type: 'button', text: n || '모두',
+          onclick: function () { ST.progWho = n; renderProgress(lastProg); } }));
+      });
+      box.appendChild(fr);
+    }
+    var pick = function (name) { return !pw || nameKey(name) === nameKey(pw); };
     if (!j.students.length) box.appendChild(h('p', { class: 'note', text: '아직 학생도 기록도 없어요.' }));
-    j.students.forEach(function (s) {
+    j.students.filter(function (s) { return pick(s.name); }).forEach(function (s) {
       var card = h('div', { class: 'card stu' });
       card.appendChild(h('h3', { text: s.name }));
       card.appendChild(h('div', { class: 'kpis' }, [
@@ -1734,12 +1949,13 @@
       box.appendChild(card);
     });
     // 최근 기록
-    var rc = h('div', { class: 'card' }, [h('h3', { text: '최근 기록' })]);
-    if (!j.recent.length) rc.appendChild(h('p', { class: 'small', text: '아직 없어요.' }));
+    var rc = h('div', { class: 'card' }, [h('h3', { text: '최근 기록' + (pw ? ' — ' + pw : '') })]);
+    var recent = j.recent.filter(function (r) { return pick(r.student); });
+    if (!recent.length) rc.appendChild(h('p', { class: 'small', text: '아직 없어요.' }));
     else {
       var t2 = h('table', { class: 'tbl' }, [h('thead', null, [h('tr', null, ['시각', '학생', '유형', '세트·단원', '목표·문제', '알아들은 말·고른 답', '점수', '시도'].map(function (x) { return h('th', { text: x }); }))])]);
       var tb2 = h('tbody');
-      j.recent.forEach(function (r) {
+      recent.forEach(function (r) {
         var study = r.kind === '퀴즈' || r.kind === '빈칸';
         tb2.appendChild(h('tr', null, [h('td', { text: r.time }), h('td', { text: r.student }), h('td', { text: r.kind || '' }), h('td', { text: r.set }),
           h('td', { text: r.target }), h('td', { text: r.heard }),
@@ -1800,12 +2016,86 @@
     });
     return { items: items, bad: bad };
   }
+  /* ---------- 강사 : 보이는 학생(세트 · 단원) ----------
+     목록 왼쪽 네모로 여러 개 고른 뒤 「○○만」 / 「모두에게」 를 누르면 한 번에 바뀐다. 시트 「대상」 탭에 저장. */
+  var TSEL = { '세트': {}, '단원': {} }, TFIND = { '세트': '', '단원': '' };
+  var OLD_SERVER_WHO = '서버(Code.gs)가 옛 판이라 「보이는 학생」 을 몰라요. 설치방법 7절대로 Code.gs 를 새로 붙여 넣고 「새 버전」 으로 배포해 주세요.';
+  function activeNames() { return data.students.filter(function (s) { return s.active !== false; }).map(function (s) { return s.name; }); }
+  function whoTag(w) { return h('span', { class: 'tag ' + (w && w.length ? 'who' : 'whoall'), title: '보이는 학생', text: '👀 ' + (w && w.length ? w.join(' · ') : '모두') }); }
+  function tgItems(kind) {   // [{ name, label }] — 찾기 글로 거른 것
+    var f = nameKey(TFIND[kind]);
+    var all = kind === '세트' ? data.sets.map(function (s) { return { name: s.name, label: s.name }; })
+      : unitAdmin.map(function (u) { return { name: u.id, label: u.subject + ' ' + u.title + ' ' + u.id }; });
+    return all.filter(function (x) { return !f || nameKey(x.label).indexOf(f) >= 0; });
+  }
+  function tgRedraw(kind) { if (kind === '세트') renderSetAdmin(); else drawUnitAdmin(); }
+  function tgCount(kind) { return Object.keys(TSEL[kind]).length; }
+  function selBox(kind, name) {
+    var k = nameKey(name);
+    var cb = h('input', { type: 'checkbox', checked: !!TSEL[kind][k], 'aria-label': name + ' 고르기', onchange: function () {
+      if (cb.checked) TSEL[kind][k] = name; else delete TSEL[kind][k];
+      tgUpdate(kind);
+    } });
+    return cb;
+  }
+  function drawTargetBar(kind) {
+    var bar = clear($(kind === '세트' ? 'setTgBar' : 'unitTgBar')), obj = kind === '세트' ? '세트를' : '단원을';
+    var find = h('input', { type: 'search', value: TFIND[kind], placeholder: kind === '세트' ? '찾기 — 예: 중2, 숙어' : '찾기 — 예: 과학, 물질', 'aria-label': kind + ' 찾기',
+      oninput: function () { TFIND[kind] = find.value; tgRedraw(kind); } });
+    bar.appendChild(h('div', { class: 'row' }, [find,
+      h('button', { class: 'btn', type: 'button', text: '보이는 것 모두 고르기', onclick: function () {
+        tgItems(kind).forEach(function (x) { TSEL[kind][nameKey(x.name)] = x.name; }); tgRedraw(kind); tgUpdate(kind); } }),
+      h('button', { class: 'btn', type: 'button', text: '고르기 풀기', onclick: function () { TSEL[kind] = {}; tgRedraw(kind); tgUpdate(kind); } })]));
+    var row = h('div', { class: 'row' }, [h('span', { class: 'small', 'data-tgcount': kind })]);
+    activeNames().forEach(function (n) {
+      row.appendChild(h('button', { class: 'btn pri', type: 'button', 'data-tgapply': kind, text: n + '만', onclick: function () { applyTargets(kind, [n]); } }));
+    });
+    row.appendChild(h('button', { class: 'btn', type: 'button', 'data-tgapply': kind, text: '모두에게', onclick: function () { applyTargets(kind, []); } }));
+    bar.appendChild(row);
+    bar.setAttribute('data-obj', obj);
+    tgUpdate(kind);
+  }
+  function tgUpdate(kind) {
+    var bar = $(kind === '세트' ? 'setTgBar' : 'unitTgBar'), n = tgCount(kind);
+    var c = bar.querySelector('[data-tgcount]');
+    if (c) c.textContent = n ? '고른 ' + kind + ' ' + n + '개를 →' : '왼쪽 네모로 ' + bar.getAttribute('data-obj') + ' 고른 뒤 →';
+    Array.prototype.forEach.call(bar.querySelectorAll('[data-tgapply]'), function (b) { b.disabled = !n; });
+  }
+  function applyTargets(kind, who) {
+    var names = Object.keys(TSEL[kind]).map(function (k) { return TSEL[kind][k]; });
+    if (!names.length) { toast('먼저 왼쪽 네모로 ' + kind + '를 골라 주세요.', 'err'); return; }
+    teacherCall('saveTargets', { kind: kind, names: names, who: who }).then(function (j) {
+      toast(kind + ' ' + j.count + '개 → ' + (who.length ? who.join(' · ') + '에게만' : '모두에게') + ' 보여요.');
+      TSEL[kind] = {};
+      if (kind === '세트') return loadList().then(function () { renderSetAdmin(); drawTargetBar('세트'); });
+      loadUnitAdmin();
+    }, function (e) { toast(oldServer(e) ? OLD_SERVER_WHO : e.message, 'err'); });
+  }
+  function drawFormWho(w) {
+    var box = clear($('fWho')), on = {};
+    (w || []).forEach(function (n) { on[nameKey(n)] = true; });
+    var names = activeNames();
+    (w || []).forEach(function (n) { if (!names.some(function (x) { return nameKey(x) === nameKey(n); })) names.push(n); });
+    names.forEach(function (n) {
+      box.appendChild(h('label', { class: 'chk' }, [h('input', { type: 'checkbox', value: n, checked: !!on[nameKey(n)] }), h('span', { text: n })]));
+    });
+    if (!names.length) box.appendChild(h('span', { class: 'small', text: '학생이 없어요(「학생」 탭).' }));
+  }
+  function formWho() {
+    return Array.prototype.map.call(document.querySelectorAll('#fWho input:checked'), function (c) { return c.value; });
+  }
+
   function renderSetAdmin() {
-    var box = clear($('setAdminList'));
+    var box = clear($('setAdminList')), list = tgItems('세트'), keep = {};
+    tabCounts();
+    list.forEach(function (x) { keep[nameKey(x.name)] = true; });
     if (!data.sets.length) box.appendChild(h('p', { class: 'small', text: '아직 세트가 없어요. 아래에서 만들어 주세요.' }));
-    data.sets.forEach(function (s) {
+    else if (TFIND['세트']) box.appendChild(h('p', { class: 'small', text: '찾은 세트 ' + list.length + ' / ' + data.sets.length + '개' }));
+    data.sets.filter(function (s) { return keep[nameKey(s.name)]; }).forEach(function (s) {
       box.appendChild(h('div', { class: 'setrow' }, [
+        selBox('세트', s.name),
         h('span', { class: 'setname', text: s.name }),
+        whoTag(s.who),
         h('span', { class: 'tag ' + (s.type === '문장' ? 'sen' : 'wrd'), text: s.type + ' ' + s.items.length + '개' }),
         h('button', { class: 'btn', text: '고치기', onclick: function () { editSet(s); } }),
         h('button', { class: 'btn danger', text: '지우기', onclick: function () { delSet(s); } })
@@ -1818,6 +2108,7 @@
     var t = s ? s.type : '단어';
     Array.prototype.forEach.call(document.querySelectorAll('input[name=fType]'), function (r) { r.checked = r.value === t; });
     $('fItems').value = s ? s.items.map(function (it) { return it.en + (it.ko ? '\t' + it.ko : ''); }).join('\n') : '';
+    drawFormWho(s ? s.who : []);
     $('setFormTitle').textContent = s ? '「' + s.name + '」 고치기' : '새 세트 만들기';
     preview();
     $('fSetName').scrollIntoView({ block: 'center' });
@@ -1844,28 +2135,30 @@
     var exists = data.sets.some(function (s) { return s.name.trim().toLowerCase() === name.toLowerCase(); });
     if (exists && ST.editSet !== name && !confirm('「' + name + '」 세트가 이미 있어요. 새 문항으로 바꿔 쓸까요?')) return;
     $('btnSaveSet').disabled = true;
+    var who = formWho();
     var go = function () {
-      return teacherCall('saveSet', { name: name, type: type, items: p.items }).then(function (j) {
-        toast('「' + name + '」 ' + j.count + '문항 저장했어요' + (j.replaced ? '(바꿔 씀)' : '') + '.');
+      return teacherCall('saveSet', { name: name, type: type, items: p.items, who: who }).then(function (j) {
+        toast('「' + name + '」 ' + j.count + '문항 저장했어요' + (j.replaced ? '(바꿔 씀)' : '') + '.' +
+          (j.who === undefined && who.length ? ' 단, 서버가 옛 판이라 보이는 학생은 저장되지 않았어요(Code.gs 새로 배포).' : ''), j.who === undefined && who.length ? 'err' : '');
         if (ST.editSet && ST.editSet !== name && confirm('이름을 바꿨어요. 옛 세트 「' + ST.editSet + '」 는 지울까요?')) {
           return teacherCall('deleteSet', { name: ST.editSet });
         }
       });
     };
-    go().then(function () { editSet(null); return loadList(); }).then(renderSetAdmin, function (e) { toast(e.message, 'err'); })
+    go().then(function () { editSet(null); return loadList(); }).then(function () { renderSetAdmin(); drawTargetBar('세트'); }, function (e) { toast(e.message, 'err'); })
       .finally(function () { $('btnSaveSet').disabled = false; });
   }
   function delSet(s) {
     if (!confirm('「' + s.name + '」 세트(' + s.items.length + '문항)를 지울까요? 연습 기록은 남습니다.')) return;
-    teacherCall('deleteSet', { name: s.name }).then(function () { toast('지웠어요.'); return loadList(); })
-      .then(renderSetAdmin, function (e) { toast(e.message, 'err'); });
+    teacherCall('deleteSet', { name: s.name }).then(function () { toast('지웠어요.'); delete TSEL['세트'][nameKey(s.name)]; return loadList(); })
+      .then(function () { renderSetAdmin(); tgUpdate('세트'); }, function (e) { toast(e.message, 'err'); });
   }
 
   // 학생 관리
   var stuDraft = null, stuDirty = false; // 고치는 중에 늦게 온 목록이 덮어쓰지 않게
   function renderStuAdmin() {
     stuDraft = data.students.map(function (s) { return { name: s.name, active: s.active !== false }; });
-    drawStuDraft();
+    drawStuDraft(); tabCounts();
   }
   function drawStuDraft() {
     var box = clear($('stuAdminList'));
@@ -1915,7 +2208,9 @@
     ST.student = name; setWho(name);
     show('vMenu');
     $('menuTitle').textContent = name + ', 무엇을 할까요?';
+    $('menuBack').hidden = !!KID;                      // 전용 앱에는 이름 고르기가 없다
   }
+  function myUnits() { return SV.units.filter(function (u) { return canSee(u, ST.student); }); }
   function goSubjects() {
     show('vSubjects'); setHash('');
     $('studyMsg').hidden = true;
@@ -1936,11 +2231,11 @@
   }
   function renderSubjects() {
     var box = clear($('subjList'));
-    var subs = subjectsOf(SV.units);
-    if (!subs.length) { box.appendChild(h('p', { class: 'note', text: '아직 공부할 단원이 없어요. 강사 화면 → 「교재」 에서 단원을 넣고 승인해 주세요.' })); return; }
+    var all = myUnits(), subs = subjectsOf(all);
+    if (!subs.length) { box.appendChild(h('p', { class: 'note', text: SV.units.length ? ST.student + '에게 보이는 단원이 아직 없어요. 강사 화면 → 「교재」 에서 보이는 학생을 정해 주세요.' : '아직 공부할 단원이 없어요. 강사 화면 → 「교재」 에서 단원을 넣고 승인해 주세요.' })); return; }
     var mine = studyStats();
     subs.forEach(function (s) {
-      var us = SV.units.filter(function (u) { return u.subject === s; });
+      var us = all.filter(function (u) { return u.subject === s; });
       var done = us.filter(function (u) { return learnedOk(mine[u.id]); }).length;
       box.appendChild(h('button', { class: 'big subj', type: 'button', onclick: function () { goUnits(s); } }, [
         h('span', { class: 'setname', text: s }),
@@ -1955,7 +2250,7 @@
     show('vUnits');
     $('unitsTitle').textContent = subject + ' — 어느 단원?';
     var box = clear($('unitList')), mine = studyStats();
-    SV.units.filter(function (u) { return u.subject === subject; }).forEach(function (u) {
+    myUnits().filter(function (u) { return u.subject === subject; }).forEach(function (u) {
       var m = mine[u.id], lc = Math.max(0, (u.cards || 0) - (u.quiz || 0)), probs = (u.quiz || 0) + (u.blanks || 0);
       var learned = learnedOk(m) || (m && !lc), pct = learned ? 100 : (m && lc ? Math.round(100 * Math.min(m.seen || 0, lc) / lc) : 0);
       var state = !m ? '처음' : (learned ? '📖 학습 끝' : '📖 ' + Math.min(m.seen || 0, lc) + ' / ' + lc + '장') +
@@ -2521,16 +2816,27 @@
   function loadUnitAdmin() {
     var box = clear($('unitAdminList'));
     box.appendChild(h('p', { class: 'small', text: '불러오는 중…' }));
-    teacherCall('unitsAdmin').then(function (j) { unitAdmin = j.units || []; drawUnitAdmin(); }, function (e) {
+    teacherCall('unitsAdmin').then(function (j) {
+      unitAdmin = j.units || [];
+      var have = {};
+      unitAdmin.forEach(function (u) { have[nameKey(u.id)] = true; });
+      Object.keys(TSEL['단원']).forEach(function (k) { if (!have[k]) delete TSEL['단원'][k]; });
+      drawUnitAdmin(); drawTargetBar('단원');
+    }, function (e) {
       clear(box).appendChild(h('p', { class: 'err', text: oldServer(e) ? OLD_SERVER_MSG : e.message }));
     });
   }
   function drawUnitAdmin() {
-    var box = clear($('unitAdminList'));
+    var box = clear($('unitAdminList')), keep = {}, list = tgItems('단원');
+    tabCounts();
+    list.forEach(function (x) { keep[nameKey(x.name)] = true; });
     if (!unitAdmin.length) box.appendChild(h('p', { class: 'small', text: '아직 단원이 없어요. 아래에 JSON 을 붙여 넣고 저장하세요.' }));
-    unitAdmin.forEach(function (u) {
+    else if (TFIND['단원']) box.appendChild(h('p', { class: 'small', text: '찾은 단원 ' + list.length + ' / ' + unitAdmin.length + '개' }));
+    unitAdmin.filter(function (u) { return keep[nameKey(u.id)]; }).forEach(function (u) {
       box.appendChild(h('div', { class: 'setrow unitrow' }, [
+        selBox('단원', u.id),
         h('span', { class: 'tag wrd', text: u.subject }),
+        whoTag(u.who),
         h('span', { class: 'setname' }, [h('span', { text: u.title }), h('span', { class: 'small', text: '  ' + u.id + ' · 카드 ' + u.cards + ' · 퀴즈 ' + u.quiz + ' · 네모 ' + u.blanks + ' · ' + u.made })]),
         h('span', { class: 'tag ' + (u.approved ? 'okt' : 'not'), text: u.approved ? '승인됨' : '승인 전' }),
         h('button', { class: 'btn', type: 'button', text: '미리보기', onclick: function () { adminOpen(u, 'preview'); } }),
@@ -2684,16 +2990,29 @@
     $('sErr').textContent = lastErr ? '마지막으로 못 보낸 까닭 : ' + lastErr : '';
     $('sErr').hidden = !lastErr;
   }
-  // 다른 기기로 옮기기 : 앱 주소 + ?api=서버 주소 링크를 QR 로
+  // 다른 기기로 옮기기 : 앱 주소 + ?api=서버 주소(+ &u=아이 이름 — 그 아이 전용 앱) 링크를 QR 로
+  var shareWho = KID;
   function shareLink() {
     if (!cfg.api) return '';
     var a = /[&#+%\s]/.test(cfg.api) ? encodeURIComponent(cfg.api) : cfg.api;
-    return location.origin + location.pathname + '?api=' + a;
+    return location.origin + location.pathname + '?api=' + a + (shareWho ? '&u=' + encodeURIComponent(shareWho) : '');
+  }
+  function drawShareWho() {
+    var box = clear($('sShareWho'));
+    $('sShareNote').textContent = shareWho
+      ? '「' + shareWho + '」 전용 앱 : 이름 고르기 없이 바로 ' + shareWho + ' 메뉴가 열리고, 보이는 학생으로 고른 세트·단원만 보여요. 찍어서 연 뒤 크롬 메뉴(⋮) → 「홈 화면에 추가」 하면 아이콘 이름이 「' + shareWho + ' 공부」 가 돼요.'
+      : '아이 이름을 누르면 그 아이 전용 앱 QR 로 바뀌어요.';
+    if (KID) return;                                   // 전용 앱에서는 그 아이 것만
+    [''].concat(activeNames()).forEach(function (n) {
+      box.appendChild(h('button', { class: 'btn' + (n === shareWho ? ' on' : ''), type: 'button', text: n ? n + ' 전용' : '함께 쓰는 앱',
+        onclick: function () { shareWho = n; drawShare(); } }));
+    });
   }
   function drawShare() {
     var link = shareLink(), box = $('sShare'), cv = $('sQR');
     box.hidden = !link;
     if (!link) return;
+    drawShareWho();
     $('sLink').textContent = link;
     try {
       var q = window.BokaQR.makeQR(link), quiet = 4, cell = Math.max(3, Math.floor(260 / (q.size + quiet * 2)));

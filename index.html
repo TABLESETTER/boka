@@ -363,6 +363,24 @@
   #vToday .mic .tdleft { font-size:18px; font-weight:700; opacity:.9; }
   #vToday .mic .tdleft:empty { display:none; }
   .tdnext { width:100%; min-height:72px; font-size:24px; margin-top:12px; }
+  /* ⑤ 철자 쓰기 (12-15 2차) — 입력칸은 카드 위쪽에 두어 화면 자판에 덜 가리게, 초점이 가면 가운데로 끌어올림 */
+  .tdspell { display:flex; gap:8px; margin:6px 0 2px; }
+  .tdspell input { flex:1; min-width:0; min-height:60px; padding:6px 12px; font:700 30px/1.2 Consolas, var(--font); letter-spacing:.04em; border:3px solid var(--line); border-radius:14px; background:#fff; color:var(--ink); }
+  .tdspell input:focus { outline:none; border-color:var(--navy); }
+  .tdspell input.td-okin { border-color:var(--ok); background:var(--okbg); }
+  .tdspell input.td-noin { border-color:var(--miss); background:var(--missbg); }
+  .tdspell .btn { min-height:60px; padding:0 16px; font-size:20px; flex:none; }
+  .tddiff { margin:8px 0 0; display:grid; grid-template-columns:auto 1fr; gap:4px 10px; align-items:baseline; }
+  .tddiff > span { font-size:16px; color:var(--muted, #5d6678); white-space:nowrap; }
+  .tddiff > b { font:700 28px/1.3 Consolas, var(--font); letter-spacing:.06em; overflow-wrap:anywhere; font-weight:700; }
+  .tddiff i { font-style:normal; border-radius:4px; padding:0 1px; }
+  .tddiff .sbad { color:#fff; background:var(--miss); }
+  .tdspellprog h5 { margin:10px 0 4px; font-size:16px; }
+  .tdspelllist { margin:0; padding-left:20px; font-size:16px; line-height:1.5; }
+  .tdspelllist li { overflow-wrap:anywhere; }
+  .tdspelllist .tdforms { color:var(--miss); font-family:Consolas, var(--font); }
+  .tdspelllist small { color:#5d6678; }
+  .tddiff .sfix { color:var(--ok); background:var(--okbg); box-shadow:inset 0 -3px 0 var(--ok); }
   .tdendbig { font-size:44px; font-weight:800; color:var(--ok); margin:6px 0; }
   .tdendmsg { font-size:24px; font-weight:700; margin:6px 0; }
   /* 강사 진행상황 칸 */
@@ -1582,8 +1600,8 @@
       setLastErr(e.message); badge(); // 그대로 두고 나중에 다시
     });
   }
-  window.addEventListener('online', function () { flush(true); flushBox().catch(function () { /* 나중에 */ }); });
-  setInterval(function () { flush(); flushBox().catch(function () { /* 나중에 */ }); }, 60000);
+  window.addEventListener('online', function () { flush(true); flushBox().catch(function () { /* 나중에 */ }); flushSpell().catch(function () { /* 나중에 */ }); });
+  setInterval(function () { flush(); flushBox().catch(function () { /* 나중에 */ }); flushSpell().catch(function () { /* 나중에 */ }); }, 60000);
 
   /* ---------- 말하기 · 듣기 ---------- */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1863,7 +1881,7 @@
   }
 
   /* ---------- 학생 : 오늘의 단어 (2026-12-14 1차 — 5칸 상자) ----------
-     복습 차례 먼저(② 뜻 고르기 → ④ 뜻 보고 말하기) → 새 단어(① 보고 듣기 → ② → ④).
+     복습 차례 먼저(⑤ 철자 쓰기 → ② 뜻 고르기 → ④ 뜻 보고 말하기) → 새 단어(① 보고 듣기 → ② → ④ → ⑤).
      틀리면 세 개 뒤에 다시 넣고, 그날 한 번은 맞혀야 끝. 칸 옮기기는 서버(saveBox)가 「그날 처음 시도」 로만 한다.
      못 보낸 상자 기록은 기기(boka.boxq)에 모았다가 다시 보낸다. */
   var TODAY_VER = '2026-12-14w';
@@ -1944,7 +1962,7 @@
     var add = function (x, kind) {
       var k = statKey(x.set, x.en), p = pend[k];
       if ((p && (p.ok || p.clear)) || list.some(function (e) { return e.key === k; })) return;
-      list.push({ key: k, set: x.set, no: x.no, en: x.en, ko: x.ko || '', box: x.box || 0, kind: kind, tried: kind === 'again' || !!(p && p.wrong) });
+      list.push({ key: k, set: x.set, no: x.no, en: x.en, ko: x.ko || '', box: x.box || 0, kind: kind, from: kind === 'again' ? (x.from || 'new') : kind, tried: kind === 'again' || !!(p && p.wrong) });
     };
     (j.again || []).forEach(function (x) { add(x, 'again'); });
     (j.review || []).forEach(function (x) { add(x, 'review'); });
@@ -1980,10 +1998,12 @@
     return tdShuffle(same).concat(tdShuffle(other)).slice(0, 3);
   }
   function tdSteps(e) {
-    var st = e.kind === 'new' && !e.tried ? [1, 2, 4] : [2, 4];
+    // 복습은 ⑤ 철자를 맨 앞에(마님 12-15) — ② · ④ 가 영어를 보여 주기 전에 뜻과 소리만으로 쓰게. 「다시 한 번」 도 온 곳(from)을 따름
+    var st = e.from === 'review' ? [5, 2, 4] : (e.kind === 'new' && !e.tried ? [1, 2, 4, 5] : [2, 4, 5]);
     st = st.filter(function (n) {
       if (n === 2) return !!e.ko && tdWrongs(e).length > 0;   // 뜻이 없거나 고를 보기가 없으면 건너뜀
-      if (n === 4) return !!e.ko && !!SR;                      // 말하기 채점이 안 되는 기기는 건너뜀
+      if (n === 4) return !!e.ko && !!SR;                      // 말하기 채점이 안 되는 기기는 건너뜀(그때 맞음 = ② 뜻 고르기 + ⑤ 철자)
+      if (n === 5) return !!e.en;
       return true;
     });
     return st.length ? st : [1];
@@ -2001,7 +2021,7 @@
     tdHead();
     var n = TD.steps[TD.si];
     if (n === undefined) { tdFinish(); return; }
-    if (n === 1) tdLook(); else if (n === 2) tdChoose(); else tdSay();
+    if (n === 1) tdLook(); else if (n === 2) tdChoose(); else if (n === 4) tdSay(); else tdSpell();
     window.scrollTo(0, 0);
   }
   function tdAdvance() { TD.si++; tdStep(); }
@@ -2088,7 +2108,7 @@
       card.appendChild(h('div', { class: 'en word', lang: 'en', text: e.en }));
       card.appendChild(tdSpeakRow(e));
       if (!ok) card.appendChild(h('p', { class: 'tdfb td-no', text: '정답을 듣고 따라 해 봐요 — 조금 뒤에 다시 나와요.' }));
-      box.appendChild(tdNextBtn(ok ? '다음 ▶' : '알겠어요 ▶', tdFinish));
+      box.appendChild(tdNextBtn(ok ? '다음 ▶' : '알겠어요 ▶', ok ? tdAdvance : tdFinish));   // 통과면 다음 단계로(새 단어는 ⑤ 철자, 복습은 끝), 틀리면 남은 단계 없이 뒤로
       if (!ok) speak(e.en, false);
     };
     mic.addEventListener('click', function () {
@@ -2112,6 +2132,138 @@
       }, state);
     });
     give.addEventListener('click', function () { reveal(false); });
+  }
+  /* ⑤ 철자 쓰기 (2026-12-15 2차 · 마님 결정 : 말하기와 철자 모두 맞아야 칸 올림 · 한 글자만 틀려도 틀림 · 숙어도)
+     차례 : 새 단어는 맨 뒤(① → ② → ④ → ⑤), 복습은 맨 앞(⑤ → ② → ④).
+     뜻 + 소리 → 직접 쓰기(자동완성 · 자동고침 · 첫 글자 대문자 · 맞춤법 끔). 새 단어는 첫 글자 + 글자 수 힌트, 복습은 힌트 없음.
+     비교 : 대소문자 · 앞뒤 빈칸 무시, 가운데 빈칸 여럿은 하나로, 둥근 따옴표(’)는 곧은 따옴표(')로. 그 밖은 글자 하나까지 같아야.
+     틀리면 그 순간 틀림 저장(R1 과 같음) · 틀린 꼴은 철자 대기열 → saveSpell · 틀린 글자 색칠 → 정답 따라 쓰기 → 세 개 뒤 다시 */
+  var SPELL_VER = '2026-12-15a';
+  function spellNorm(t) { return String(t || '').replace(/[\u2018\u2019\u02bc\u0060\u00b4]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase(); }
+  // 쓴 것 ↔ 정답 글자 맞춤(편집 거리). mine = 쓴 글자(틀림 · 남는 글자 bad, 빠진 자리는 「_」), ans = 정답 글자(고칠 곳 bad)
+  function spellDiff(typed, answer) {
+    var a = Array.from(spellNorm(typed)), b = Array.from(spellNorm(answer)), n = a.length, m = b.length, d = [], i, j;
+    for (i = 0; i <= n; i++) { d.push([i]); for (j = 1; j <= m; j++) d[i].push(i ? 0 : j); }
+    for (i = 1; i <= n; i++) for (j = 1; j <= m; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    var mine = [], ans = [];
+    i = n; j = m;
+    while (i > 0 || j > 0) {
+      if (i > 0 && j > 0 && a[i - 1] === b[j - 1] && d[i][j] === d[i - 1][j - 1]) { mine.unshift({ ch: a[i - 1] }); ans.unshift({ ch: b[j - 1] }); i--; j--; }
+      else if (i > 0 && j > 0 && d[i][j] === d[i - 1][j - 1] + 1) { mine.unshift({ ch: a[i - 1], bad: true }); ans.unshift({ ch: b[j - 1], bad: true }); i--; j--; }
+      else if (i > 0 && d[i][j] === d[i - 1][j] + 1) { mine.unshift({ ch: a[i - 1], bad: true }); i--; }
+      else { mine.unshift({ ch: '_', bad: true, gap: true }); ans.unshift({ ch: b[j - 1], bad: true }); j--; }
+    }
+    return { mine: mine, ans: ans, wrong: d[n][m] };
+  }
+  function spellRow(parts, cls) {
+    return h('b', { lang: 'en' }, parts.map(function (p) { return p.bad ? h('i', { class: cls, text: p.ch === ' ' ? '␣' : p.ch }) : document.createTextNode(p.ch); }));
+  }
+  function spellInput(id, label) {
+    var el = h('input', { id: id, type: 'text', lang: 'en', 'aria-label': label });
+    // h() 는 false 값을 건너뛰고 속성으로 넣는 것이 있어 여기는 글 속성으로 직접(spellcheck=false 가 확실히 남게)
+    [['autocomplete', 'off'], ['autocorrect', 'off'], ['autocapitalize', 'off'], ['spellcheck', 'false'], ['inputmode', 'text'], ['enterkeyhint', 'done'], ['maxlength', '80']]
+      .forEach(function (kv) { el.setAttribute(kv[0], kv[1]); });
+    return el;
+  }
+  // 화면 자판이 올라와도 입력칸이 보이게 : 초점 · 화면 크기 바뀜(visualViewport) 때 가운데로
+  function spellKeepVisible(inp) {
+    var go = function () { if (document.activeElement === inp) try { inp.scrollIntoView({ block: 'center' }); } catch (x) { inp.scrollIntoView(); } };
+    inp.addEventListener('focus', function () { setTimeout(go, 300); });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', go);
+  }
+  function tdSpell() {
+    var e = tdEntry(), box = clear($('tdBody')), tk = TD.token, done = false;
+    var hintOn = e.kind === 'new' && !e.tried;                       // 새 단어 첫 시도만 힌트(복습 · 다시 한 번은 힌트 없음)
+    var inp = spellInput('tdSpellIn', '영어 철자 쓰기'), go = h('button', { class: 'btn pri', id: 'tdSpellGo', type: 'submit', text: '확인' });   // 폼 제출 단추 — 누름 · 자판 완료 둘 다 submit
+    var form = h('form', { class: 'tdspell', autocomplete: 'off' }, [inp, go]);
+    var fb = h('p', { class: 'tdfb', 'aria-live': 'polite' }), after = h('div');
+    var card = h('div', { class: 'card itemcard tdcard' }, [
+      tdStepTag(e.kind === 'new' && !e.tried ? '⑤ 철자 쓰기' : '철자 쓰기', e.kind !== 'new' || e.tried),
+      e.ko ? h('div', { class: 'tdko', text: e.ko }) : null,
+      h('p', { class: 'tdq', text: e.ko ? '듣고 영어로 써 보세요' : '소리를 듣고 영어로 써 보세요' }),
+      h('div', { class: 'tdsay' }, [
+        h('button', { class: 'btn', id: 'tdSpellHear', type: 'button', text: '🔊 다시 듣기', onclick: function () { speak(e.en, false); inp.focus(); } }),
+        h('button', { class: 'btn', type: 'button', text: '🐢 천천히', onclick: function () { speak(e.en, true); inp.focus(); } })
+      ]),
+      hintOn ? h('p', { class: 'tdhint', id: 'tdSpellHint', 'aria-label': '첫 글자와 글자 수 힌트', text: tdHint(e.en) }) : null,
+      form, fb, after
+    ]);
+    box.appendChild(card);
+    spellKeepVisible(inp);
+    setTimeout(function () { if (tk === TD.token && tdOn()) { speak(e.en, false); try { inp.focus({ preventScroll: true }); } catch (x) { inp.focus(); } } }, 250);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (done || tk !== TD.token) return;
+      var raw = inp.value;
+      if (!spellNorm(raw)) { fb.className = 'tdfb td-no'; fb.textContent = '영어로 써 보세요.'; inp.focus(); return; }
+      done = true;
+      inp.readOnly = true; go.disabled = true;
+      if (spellNorm(raw) === spellNorm(e.en)) {
+        inp.classList.add('td-okin');
+        fb.className = 'tdfb td-ok'; fb.textContent = '맞았어요! 👍';
+        setTimeout(function () { if (tk === TD.token && tdOn()) tdAdvance(); }, 700);
+        return;
+      }
+      inp.classList.add('td-noin');
+      tdWrongNow(e);                                                   // 한 글자만 틀려도 틀림 — 그 순간 저장
+      spellLog(e, raw);
+      var df = spellDiff(raw, e.en);
+      fb.className = 'tdfb td-no'; fb.textContent = '아쉬워요. 빨간 곳이 달라요.';
+      after.appendChild(h('div', { class: 'tddiff', id: 'tdSpellDiff' }, [h('span', { text: '내가 쓴 것' }), spellRow(df.mine, 'sbad'), h('span', { text: '정답' }), spellRow(df.ans, 'sfix')]));
+      speak(e.en, false);
+      // 정답 따라 쓰기 한 번(맞음 · 틀림에는 안 셈)
+      var cp = spellInput('tdSpellCopy', '정답 따라 쓰기'), cgo = h('button', { class: 'btn pri', id: 'tdSpellCopyGo', type: 'submit', text: '확인' });
+      var cform = h('form', { class: 'tdspell', autocomplete: 'off' }, [cp, cgo]), cfb = h('p', { class: 'tdfb', 'aria-live': 'polite' }), miss = 0;
+      after.appendChild(h('p', { class: 'tdq', text: '정답 「' + e.en + '」 을 보고 한 번 따라 써 보세요' }));
+      after.appendChild(cform); after.appendChild(cfb);
+      spellKeepVisible(cp);
+      try { cp.focus({ preventScroll: true }); } catch (x) { cp.focus(); }
+      cform.addEventListener('submit', function (ev2) {
+        ev2.preventDefault();
+        if (tk !== TD.token || cp.readOnly) return;
+        if (spellNorm(cp.value) === spellNorm(e.en)) {
+          cp.readOnly = true; cgo.disabled = true; cp.classList.add('td-okin');
+          cfb.className = 'tdfb td-ok'; cfb.textContent = '잘 따라 썼어요 — 조금 뒤에 다시 나와요.';
+          box.appendChild(tdNextBtn('알겠어요 ▶', tdFinish));
+        } else {
+          miss++;
+          cfb.className = 'tdfb td-no'; cfb.textContent = '정답과 똑같이 써 보세요.';
+          if (miss === 2) box.appendChild(h('button', { class: 'btn tdnext', id: 'tdSpellSkip', type: 'button', text: '넘어가기 ▶', onclick: function () { tdFinish(); } }));
+          cp.focus();
+        }
+      });
+    });
+  }
+  // 틀린 꼴 대기열 → saveSpell (서버가 옛 판이면 안 모음 — 철자 단계는 그대로)
+  var spellFlushing = false;
+  function spellServerOk() { return !(data.version && data.version < SPELL_VER); }
+  function spellLog(e, raw) {
+    if (!spellServerOk()) return;
+    var q = LS.get('spellq', []);
+    q.push({ id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), student: ST.student, ts: new Date().toISOString(), day: TD.day, set: e.set, en: e.en, typed: String(raw).trim().slice(0, 80) });
+    if (q.length > QMAX) q = q.slice(q.length - QMAX);
+    LS.set('spellq', q);
+    flushSpell().catch(function () { /* 나중에 */ });
+  }
+  function flushSpell() {
+    if (!cfg.api || spellFlushing) return Promise.resolve();
+    var q = LS.get('spellq', []);
+    if (!q.length) return Promise.resolve();
+    if (!spellServerOk()) { LS.set('spellq', []); return Promise.resolve(); }
+    var g = q[0], ids = {};
+    var batch = q.filter(function (r) { return r.student === g.student; }).slice(0, 100);
+    batch.forEach(function (r) { ids[r.id] = true; });
+    spellFlushing = true;
+    return call('saveSpell', { student: g.student, rows: batch.map(function (r) { return { id: r.id, ts: r.ts, day: r.day, set: r.set, en: r.en, typed: r.typed }; }) }).then(function () {
+      spellFlushing = false;
+      var rest = LS.get('spellq', []).filter(function (r) { return !ids[r.id]; });
+      LS.set('spellq', rest);
+      if (rest.length && rest.length < q.length) return flushSpell();
+    }, function (err) {
+      spellFlushing = false;
+      if (oldServer(err)) { LS.set('spellq', []); return; }    // 옛 서버 — 틀린 꼴은 버림(철자 단계는 그대로)
+      throw err;
+    });
   }
   // 단어 하나 끝 : 처음 시도면 상자 칸 옮기기(ok/wrong), 그 뒤에 맞히면 clear. 틀리면 세 개 뒤에 다시
   // 틀림이 정해지는 그 순간(② 오답 · ④ 세 번 실패 · 정답 보기) 바로 저장 — 「알겠어요」 전에 나가도 틀림이 남게
@@ -2164,7 +2316,7 @@
     if (TD.sLearned) lines.push(h('p', { class: 'tdendmsg td-ok', text: '⭐ 5칸을 넘어 「외움」 이 된 단어 ' + TD.sLearned + '개!' }));
     box.appendChild(h('div', { class: 'card itemcard tdcard tdend' }, lines));
     box.appendChild(back);
-    flush(); flushBox().catch(function () { /* 다음에 */ });
+    flush(); flushBox().catch(function () { /* 다음에 */ }); flushSpell().catch(function () { /* 다음에 */ });
   }
 
   /* ---------- 강사 ---------- */
@@ -2371,6 +2523,7 @@
       kpi('오늘 새 단어', w.freshDone + '개', '하루 ' + w.daily + '개'),
       kpi('외운 단어', w.learned + '개', '상자에 든 단어 ' + w.total + '개')
     ]));
+    drawSpellProgress(sec, s);
     sec.appendChild(h('p', { class: 'small', text: '칸별 : ' + w.boxes.map(function (n, i) { return (i + 1) + '칸 ' + n; }).join(' · ') + ' · 외움 ' + w.learned + (w.lastDay ? ' · 마지막 ' + w.lastDay : '') }));
     // 설정
     var sets = data.sets.filter(function (x) { return x.type === '단어' && canSee(x, s.name); });
@@ -2405,6 +2558,22 @@
     });
     det.appendChild(h('div', { class: 'row' }, [save]));
     sec.appendChild(det);
+  }
+  // 자주 틀리는 철자(최근 30일 · 10개). 옛 서버(spell 없음)면 안 보임
+  function drawSpellProgress(sec, s) {
+    if (!Array.isArray(s.spell)) return;
+    var box = h('div', { class: 'tdspellprog' }, [h('h5', { text: '✏ 자주 틀리는 철자' + (s.spell.length ? ' (최근 30일)' : '') })]);
+    if (!s.spell.length) box.appendChild(h('p', { class: 'small', text: '최근 30일 틀린 철자 없음' }));
+    else {
+      var ul = h('ul', { class: 'tdspelllist' });
+      s.spell.forEach(function (w) {
+        ul.appendChild(h('li', null, [h('b', { lang: 'en', text: w.en }), h('span', { text: ' ' + w.n + '번 · ' }),
+          h('span', { lang: 'en', class: 'tdforms', text: w.forms.map(function (f) { return (f.typed || '(빈칸)') + (f.n > 1 ? ' ×' + f.n : ''); }).join(' · ') }),
+          h('small', { text: ' · ' + w.set + ' · ' + String(w.last || '').slice(5) })]));
+      });
+      box.appendChild(ul);
+    }
+    sec.appendChild(box);
   }
   function kpi(label, big, sub) {
     return h('div', { class: 'kpi' }, [h('span', { text: label }), h('b', { text: big }), sub ? h('small', { text: sub }) : null]);
@@ -3588,7 +3757,7 @@
   bind();
   badge();
   route();
-  if (cfg.api) { loadList().catch(function () { /* 화면마다 다시 알림 */ }); flush(true); flushBox().catch(function () { /* 나중에 */ }); }
+  if (cfg.api) { loadList().catch(function () { /* 화면마다 다시 알림 */ }); flush(true); flushBox().catch(function () { /* 나중에 */ }); flushSpell().catch(function () { /* 나중에 */ }); }
 })();
 </script>
 </body>
